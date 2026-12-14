@@ -92,7 +92,10 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:max="180" />
+            android:max="180"
+            android:progressBackgroundTint="@color/surfaceStroke"
+            android:progressTint="@color/colorPrimary"
+            android:thumbTint="@color/colorPrimary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/metro_plus_1"

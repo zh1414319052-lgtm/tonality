@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Frameless sculptural Steinway piano emblem (48dp x 46dp = 44.4% of 108dp, 66.7% of 72dp mask) -->
+    <!-- Soft ambient gold-obsidian elevation halo behind keys -->
+    <path
+        android:fillColor="#18E0BA6F"
+        android:pathData="M30,34 C30,30.7 32.7,28 36,28 L72,28 C75.3,28 78,30.7 78,34 L78,74 C78,77.3 75.3,80 72,80 L36,80 C32.7,80 30,77.3 30,74 Z" />
+
+    <!-- Subtle dark outer casing shadow -->
+    <path
+        android:fillColor="#090B0E"
+        android:pathData="M31,34.5 C31,31.5 33.5,29 36.5,29 L71.5,29 C74.5,29 77,31.5 77,34.5 L77,73.5 C77,76.5 74.5,79 71.5,79 L36.5,79 C33.5,79 31,76.5 31,73.5 Z" />
+
+    <!-- Rosewood keybed header bar -->
+    <path
+        android:pathData="M32.2,34.8 C32.2,32.3 34.2,30.2 36.8,30.2 L71.2,30.2 C73.8,30.2 75.8,32.3 75.8,34.8 L75.8,38.4 L32.2,38.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="38.4"
+                android:startX="54"
+                android:startY="30.2"
+                android:type="linear">
+                <item android:color="#613F2B" android:offset="0.0" />
+                <item android:color="#3A2418" android:offset="0.65" />
+                <item android:color="#24150D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Delicate champagne-gold top hairline accent -->
+    <path
+        android:fillColor="#D9B462"
+        android:pathData="M35.5,30.2 L72.5,30.2 L72.5,31.2 L35.5,31.2 Z" />
+
+    <!-- Crimson concert-hall felt strip -->
+    <path
+        android:fillColor="#8C1D25"
+        android:pathData="M32.2,38.4 L75.8,38.4 L75.8,41.0 L32.2,41.0 Z" />
+
+    <!-- Left white key: Root key in burnished champagne gold -->
+    <path
+        android:pathData="M32.2,41.2 L46.0,41.2 L46.0,74.2 C46.0,76.2 44.4,77.8 42.4,77.8 L35.8,77.8 C33.8,77.8 32.2,76.2 32.2,74.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="39.1"
+                android:endY="77.8"
+                android:startX="39.1"
+                android:startY="41.2"
+                android:type="linear">
+                <item android:color="#F4DA96" android:offset="0.0" />
+                <item android:color="#E0BA69" android:offset="0.56" />
+                <item android:color="#BE8E37" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#8E6723"
+        android:pathData="M32.2,73.8 L46.0,73.8 L46.0,74.6 C46.0,76.4 44.5,77.8 42.6,77.8 L35.6,77.8 C33.7,77.8 32.2,76.4 32.2,74.6 Z" />
+
+    <!-- Center white key: Warm luminous ivory-gold -->
+    <path
+        android:pathData="M47.1,41.2 L60.9,41.2 L60.9,74.2 C60.9,76.2 59.3,77.8 57.3,77.8 L50.7,77.8 C48.7,77.8 47.1,76.2 47.1,74.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="77.8"
+                android:startX="54"
+                android:startY="41.2"
+                android:type="linear">
+                <item android:color="#EFE4C7" android:offset="0.0" />
+                <item android:color="#FBF4E0" android:offset="0.45" />
+                <item android:color="#E9DBB6" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#B9AC8E"
+        android:pathData="M47.1,73.8 L60.9,73.8 L60.9,74.6 C60.9,76.4 59.4,77.8 57.5,77.8 L50.5,77.8 C48.6,77.8 47.1,76.4 47.1,74.6 Z" />
+
+    <!-- Right white key: Warm luminous ivory-gold -->
+    <path
+        android:pathData="M62.0,41.2 L75.8,41.2 L75.8,74.2 C75.8,76.2 74.2,77.8 72.2,77.8 L65.6,77.8 C63.6,77.8 62.0,76.2 62.0,74.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="68.9"
+                android:endY="77.8"
+                android:startX="68.9"
+                android:startY="41.2"
+                android:type="linear">
+                <item android:color="#EFE4C7" android:offset="0.0" />
+                <item android:color="#FBF4E0" android:offset="0.45" />
+                <item android:color="#E9DBB6" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#B9AC8E"
+        android:pathData="M62.0,73.8 L75.8,73.8 L75.8,74.6 C75.8,76.4 74.3,77.8 72.4,77.8 L65.4,77.8 C63.5,77.8 62.0,76.4 62.0,74.6 Z" />
+
+    <!-- Left Black Key (C#) with glossy bevel & gold indicator -->
+    <path
+        android:fillColor="#101318"
+        android:pathData="M41.8,41.0 L51.2,41.0 L51.2,61.2 C51.2,62.8 49.9,64.0 48.4,64.0 L44.6,64.0 C43.1,64.0 41.8,62.8 41.8,61.2 Z" />
+    <path
+        android:fillColor="#272D37"
+        android:pathData="M43.3,41.0 L49.7,41.0 L49.7,59.0 C49.7,59.9 49.0,60.6 48.1,60.6 L44.9,60.6 C44.0,60.6 43.3,59.9 43.3,59.0 Z" />
+    <path
+        android:fillColor="#E4C170"
+        android:pathData="M44.6,57.1 L48.4,57.1 L48.4,58.7 L44.6,58.7 Z" />
+
+    <!-- Right Black Key (D#) with glossy bevel & gold indicator -->
+    <path
+        android:fillColor="#101318"
+        android:pathData="M56.8,41.0 L66.2,41.0 L66.2,61.2 C66.2,62.8 64.9,64.0 63.4,64.0 L59.6,64.0 C58.1,64.0 56.8,62.8 56.8,61.2 Z" />
+    <path
+        android:fillColor="#272D37"
+        android:pathData="M58.3,41.0 L64.7,41.0 L64.7,59.0 C64.7,59.9 64.0,60.6 63.1,60.6 L59.9,60.6 C59.0,60.6 58.3,59.9 58.3,59.0 Z" />
+    <path
+        android:fillColor="#E4C170"
+        android:pathData="M59.6,57.1 L63.4,57.1 L63.4,58.7 L59.6,58.7 Z" />
+
+    <!-- Root key emblem dot -->
+    <path
+        android:fillColor="#1A150E"
+        android:pathData="M39.1,66.2 A2.3,2.3 0 1,1 39.09,66.2 Z" />
+</vector>

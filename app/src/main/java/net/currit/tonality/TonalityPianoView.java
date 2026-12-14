@@ -4,8 +4,11 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
@@ -90,6 +93,9 @@ public class TonalityPianoView extends PianoView {
     private final Paint whiteRootEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackKeyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackBevelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint blackBevelStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint blackScaleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint blackShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackPressedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackScalePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackRootPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -103,19 +109,48 @@ public class TonalityPianoView extends PianoView {
     private final Paint quizCorrectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint quizWrongPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
+    // Style A Steinway rosewood & felt paints (shader-backed, zero allocation during onDraw)
+    private final Paint woodRailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint woodSheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint feltRailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint castShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gradientFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
     private final Paint notePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rootNotePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint blackNotePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint solfegePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint intervalWhitePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint intervalBlackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint intervalBlackScalePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint intervalBlackRootPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint degreePillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint degreeTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final RectF keyRect = new RectF();
     private final RectF edgeRect = new RectF();
+    private final RectF shadowRect = new RectF();
     private final RectF pillRect = new RectF();
+
+    // Cached per-row geometry and LinearGradient shaders
+    private int shaderCacheWidth = -1;
+    private int shaderCacheHeight = -1;
+    private int shaderCacheRows = -1;
+    private int shaderCacheTheme = -1;
+    private float[] cachedRowTop = new float[0];
+    private float[] cachedRowBottom = new float[0];
+    private float[] cachedRailTop = new float[0];
+    private float[] cachedRailBottom = new float[0];
+    private LinearGradient[] whiteNormalShaders = new LinearGradient[0];
+    private LinearGradient[] whiteScaleShaders = new LinearGradient[0];
+    private LinearGradient[] whiteRootShaders = new LinearGradient[0];
+    private LinearGradient[] blackBodyShaders = new LinearGradient[0];
+    private LinearGradient[] blackBevelShaders = new LinearGradient[0];
+    private LinearGradient[] blackScaleShaders = new LinearGradient[0];
+    private LinearGradient[] blackRootShaders = new LinearGradient[0];
+    private LinearGradient[] woodRailShaders = new LinearGradient[0];
+    private LinearGradient[] feltRailShaders = new LinearGradient[0];
+    private LinearGradient[] topShadowShaders = new LinearGradient[0];
 
     private final float density;
     private int cachedTextWidth = -1;
@@ -224,18 +259,38 @@ public class TonalityPianoView extends PianoView {
 
     public void applyTheme(int theme) {
         this.uiTheme = theme;
+        shaderCacheTheme = -1;
         setupColors();
         invalidate();
+    }
+
+    private boolean isObsidianGoldTheme() {
+        return uiTheme == TonalityThemeManager.THEME_OBSIDIAN_GOLD;
     }
 
     protected void setupColors() {
         Context ctx = getContext();
 
         keyBorderPaint.setStyle(Paint.Style.STROKE);
-        keyBorderPaint.setStrokeWidth(Math.max(1f, density));
+        keyBorderPaint.setStrokeWidth(Math.max(1f, density * 0.9f));
+
+        blackBevelStrokePaint.setStyle(Paint.Style.STROKE);
+        blackBevelStrokePaint.setStrokeWidth(Math.max(1f, density * 0.75f));
+        blackBevelStrokePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackBevelStroke));
+
+        blackScaleStrokePaint.setStyle(Paint.Style.STROKE);
+        blackScaleStrokePaint.setStrokeWidth(Math.max(1f, density * 0.9f));
+        blackScaleStrokePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackScaleStroke));
+
+        blackShadowPaint.setStyle(Paint.Style.FILL);
+        blackShadowPaint.setColor(Color.argb(82, 0, 0, 0));
+
+        woodSheenPaint.setStyle(Paint.Style.FILL);
+        woodSheenPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWoodSheen));
+        woodSheenPaint.setAlpha(135);
 
         chordGuideStrokePaint.setStyle(Paint.Style.STROKE);
-        chordGuideStrokePaint.setStrokeWidth(dp(3.0f));
+        chordGuideStrokePaint.setStrokeWidth(dp(2.6f));
         chordGuideStrokePaint.setColor(ContextCompat.getColor(ctx, R.color.chordGuideAccent));
         chordGuideDotPaint.setStyle(Paint.Style.FILL);
         chordGuideDotPaint.setColor(ContextCompat.getColor(ctx, R.color.chordGuideAccent));
@@ -264,7 +319,10 @@ public class TonalityPianoView extends PianoView {
         intervalWhitePaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
         intervalBlackPaint.setTextAlign(Paint.Align.CENTER);
-        intervalBlackPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        intervalBlackPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+
+        intervalBlackScalePaint.setTextAlign(Paint.Align.CENTER);
+        intervalBlackScalePaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
         intervalBlackRootPaint.setTextAlign(Paint.Align.CENTER);
         intervalBlackRootPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
@@ -273,33 +331,34 @@ public class TonalityPianoView extends PianoView {
         degreeTextPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
         switch (uiTheme) {
-            case TonalityThemeManager.THEME_CONCERT_DARK:
-                bedPaint.setColor(ContextCompat.getColor(ctx, R.color.darkBedBg));
-                keyBorderPaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteKeyBorder));
-                whiteKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteKey));
-                whiteEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteKeyEdge));
-                whitePressedPaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteKeyPressed));
-                whiteScalePaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteScale));
-                whiteScaleEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteScaleEdge));
-                whiteRootPaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteRoot));
-                whiteRootEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.darkWhiteRootEdge));
-                blackKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.darkBlackKey));
-                blackBevelPaint.setColor(ContextCompat.getColor(ctx, R.color.darkBlackKeyBevel));
-                blackPressedPaint.setColor(ContextCompat.getColor(ctx, R.color.darkBlackKeyPressed));
-                blackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.darkBlackScale));
-                blackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.darkBlackRoot));
-                previewKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.darkPreviewKey));
-                outOfRangeWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.darkOutOfRangeWhite));
-                outOfRangeBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.darkOutOfRangeBlack));
-                notePaint.setColor(ContextCompat.getColor(ctx, R.color.darkNoteText));
-                rootNotePaint.setColor(ContextCompat.getColor(ctx, R.color.studioRootNoteText));
-                blackNotePaint.setColor(ContextCompat.getColor(ctx, R.color.darkIntervalBlack));
-                solfegePaint.setColor(ContextCompat.getColor(ctx, R.color.colorPrimaryDark));
-                intervalWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.darkIntervalWhite));
-                intervalBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.darkIntervalBlack));
-                intervalBlackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlackRoot));
-                degreePillPaint.setColor(ContextCompat.getColor(ctx, R.color.colorPrimaryDark));
-                degreeTextPaint.setColor(ContextCompat.getColor(ctx, R.color.white));
+            case TonalityThemeManager.THEME_OBSIDIAN_GOLD:
+                bedPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBedBg));
+                keyBorderPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianKeyBorder));
+                whiteKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteMid));
+                whiteEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteLip));
+                whitePressedPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhitePressed));
+                whiteScalePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteScaleMid));
+                whiteScaleEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteScaleLip));
+                whiteRootPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteRootMid));
+                whiteRootEdgePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianWhiteRootLip));
+                blackKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackTop));
+                blackBevelPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackBevelTop));
+                blackPressedPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackPressed));
+                blackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackScaleTop));
+                blackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianBlackRootTop));
+                previewKeyPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianPreviewKey));
+                outOfRangeWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianOutOfRangeWhite));
+                outOfRangeBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianOutOfRangeBlack));
+                notePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianNoteText));
+                rootNotePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianNoteText));
+                blackNotePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianIntervalBlack));
+                solfegePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianSolfegeText));
+                intervalWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianIntervalWhite));
+                intervalBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianIntervalBlack));
+                intervalBlackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianIntervalBlackScale));
+                intervalBlackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianIntervalBlackRoot));
+                degreePillPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianDegreeBg));
+                degreeTextPaint.setColor(ContextCompat.getColor(ctx, R.color.obsidianDegreeText));
                 break;
 
             case TonalityThemeManager.THEME_CLASSIC:
@@ -326,6 +385,7 @@ public class TonalityPianoView extends PianoView {
                 solfegePaint.setColor(ContextCompat.getColor(ctx, R.color.colorPrimaryDark));
                 intervalWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.classicIntervalWhite));
                 intervalBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.classicIntervalBlack));
+                intervalBlackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.classicIntervalBlack));
                 intervalBlackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlackRoot));
                 degreePillPaint.setColor(ContextCompat.getColor(ctx, R.color.studioDegreeBg));
                 degreeTextPaint.setColor(ContextCompat.getColor(ctx, R.color.studioDegreeText));
@@ -355,6 +415,7 @@ public class TonalityPianoView extends PianoView {
                 solfegePaint.setColor(ContextCompat.getColor(ctx, R.color.colorPrimary));
                 intervalWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.minimalIntervalWhite));
                 intervalBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.minimalIntervalBlack));
+                intervalBlackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.minimalIntervalBlack));
                 intervalBlackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlackRoot));
                 degreePillPaint.setColor(ContextCompat.getColor(ctx, R.color.minimalWhiteRoot));
                 degreeTextPaint.setColor(ContextCompat.getColor(ctx, R.color.white));
@@ -385,10 +446,134 @@ public class TonalityPianoView extends PianoView {
                 solfegePaint.setColor(ContextCompat.getColor(ctx, R.color.colorPrimaryDark));
                 intervalWhitePaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalWhite));
                 intervalBlackPaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlack));
+                intervalBlackScalePaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlack));
                 intervalBlackRootPaint.setColor(ContextCompat.getColor(ctx, R.color.studioIntervalBlackRoot));
                 degreePillPaint.setColor(ContextCompat.getColor(ctx, R.color.studioDegreeBg));
                 degreeTextPaint.setColor(ContextCompat.getColor(ctx, R.color.studioDegreeText));
                 break;
+        }
+    }
+
+    private void ensureRowLayoutAndShaders(int width, int height) {
+        if (shaderCacheWidth == width && shaderCacheHeight == height
+                && shaderCacheRows == rows && shaderCacheTheme == uiTheme
+                && cachedRowTop.length == rows) {
+            return;
+        }
+        shaderCacheWidth = width;
+        shaderCacheHeight = height;
+        shaderCacheRows = rows;
+        shaderCacheTheme = uiTheme;
+
+        cachedRowTop = new float[rows];
+        cachedRowBottom = new float[rows];
+        cachedRailTop = new float[rows];
+        cachedRailBottom = new float[rows];
+
+        boolean obsidian = isObsidianGoldTheme();
+        if (obsidian) {
+            float topPad = (rows == 1) ? dp(18f) : dp(1f);
+            float dividerRailH = (rows == 2) ? dp(24f) : dp(15f);
+            float bottomPad = dp(2f);
+            float totalRails = (rows == 1) ? topPad : (rows - 1) * dividerRailH;
+            float keyRowH = Math.max(dp(40f), (height - totalRails - bottomPad - (rows == 1 ? 0f : topPad)) / rows);
+
+            for (int r = 0; r < rows; r++) {
+                if (rows == 1) {
+                    cachedRailTop[0] = 0f;
+                    cachedRailBottom[0] = topPad;
+                    cachedRowTop[0] = topPad;
+                    cachedRowBottom[0] = height - bottomPad;
+                } else {
+                    cachedRailTop[r] = (r == 0) ? 0f : cachedRowBottom[r - 1];
+                    cachedRailBottom[r] = (r == 0) ? topPad : cachedRowBottom[r - 1] + dividerRailH;
+                    cachedRowTop[r] = cachedRailBottom[r];
+                    cachedRowBottom[r] = (r == rows - 1)
+                            ? height - bottomPad
+                            : cachedRowTop[r] + keyRowH;
+                }
+            }
+
+            Context ctx = getContext();
+            int wTop = ContextCompat.getColor(ctx, R.color.obsidianWhiteTop);
+            int wMid = ContextCompat.getColor(ctx, R.color.obsidianWhiteMid);
+            int wBot = ContextCompat.getColor(ctx, R.color.obsidianWhiteBottom);
+            int wsTop = ContextCompat.getColor(ctx, R.color.obsidianWhiteScaleTop);
+            int wsMid = ContextCompat.getColor(ctx, R.color.obsidianWhiteScaleMid);
+            int wsBot = ContextCompat.getColor(ctx, R.color.obsidianWhiteScaleBottom);
+            int wrTop = ContextCompat.getColor(ctx, R.color.obsidianWhiteRootTop);
+            int wrMid = ContextCompat.getColor(ctx, R.color.obsidianWhiteRootMid);
+            int wrBot = ContextCompat.getColor(ctx, R.color.obsidianWhiteRootBottom);
+            int bTop = ContextCompat.getColor(ctx, R.color.obsidianBlackTop);
+            int bBot = ContextCompat.getColor(ctx, R.color.obsidianBlackBottom);
+            int bvTop = ContextCompat.getColor(ctx, R.color.obsidianBlackBevelTop);
+            int bvBot = ContextCompat.getColor(ctx, R.color.obsidianBlackBevelBottom);
+            int bsTop = ContextCompat.getColor(ctx, R.color.obsidianBlackScaleTop);
+            int bsBot = ContextCompat.getColor(ctx, R.color.obsidianBlackScaleBottom);
+            int brTop = ContextCompat.getColor(ctx, R.color.obsidianBlackRootTop);
+            int brBot = ContextCompat.getColor(ctx, R.color.obsidianBlackRootBottom);
+            int woodTop = ContextCompat.getColor(ctx, R.color.obsidianWoodTop);
+            int woodMid = ContextCompat.getColor(ctx, R.color.obsidianWoodMid);
+            int woodBot = ContextCompat.getColor(ctx, R.color.obsidianWoodBottom);
+            int feltTop = ContextCompat.getColor(ctx, R.color.obsidianFeltTop);
+            int feltMid = ContextCompat.getColor(ctx, R.color.obsidianFeltMid);
+            int feltBot = ContextCompat.getColor(ctx, R.color.obsidianFeltBottom);
+
+            whiteNormalShaders = new LinearGradient[rows];
+            whiteScaleShaders = new LinearGradient[rows];
+            whiteRootShaders = new LinearGradient[rows];
+            blackBodyShaders = new LinearGradient[rows];
+            blackBevelShaders = new LinearGradient[rows];
+            blackScaleShaders = new LinearGradient[rows];
+            blackRootShaders = new LinearGradient[rows];
+            woodRailShaders = new LinearGradient[rows];
+            feltRailShaders = new LinearGradient[rows];
+            topShadowShaders = new LinearGradient[rows];
+
+            float[] keyStops = new float[]{0f, 0.14f, 0.86f, 1f};
+            for (int r = 0; r < rows; r++) {
+                float top = cachedRowTop[r];
+                float bottom = cachedRowBottom[r];
+                float kH = Math.max(1f, bottom - top);
+                float bBottom = top + kH * 0.615f;
+
+                whiteNormalShaders[r] = new LinearGradient(0, top, 0, bottom,
+                        new int[]{wTop, wMid, wMid, wBot}, keyStops, Shader.TileMode.CLAMP);
+                whiteScaleShaders[r] = new LinearGradient(0, top, 0, bottom,
+                        new int[]{wsTop, wsMid, wsMid, wsBot}, keyStops, Shader.TileMode.CLAMP);
+                whiteRootShaders[r] = new LinearGradient(0, top, 0, bottom,
+                        new int[]{wrTop, wrMid, wrMid, wrBot}, keyStops, Shader.TileMode.CLAMP);
+                blackBodyShaders[r] = new LinearGradient(0, top, 0, bBottom,
+                        bTop, bBot, Shader.TileMode.CLAMP);
+                blackBevelShaders[r] = new LinearGradient(0, top, 0, bBottom - dp(10f),
+                        bvTop, bvBot, Shader.TileMode.CLAMP);
+                blackScaleShaders[r] = new LinearGradient(0, top, 0, bBottom,
+                        bsTop, bsBot, Shader.TileMode.CLAMP);
+                blackRootShaders[r] = new LinearGradient(0, top, 0, bBottom,
+                        brTop, brBot, Shader.TileMode.CLAMP);
+
+                float railH = cachedRailBottom[r] - cachedRailTop[r];
+                float feltH = Math.min(dp(4.5f), railH * 0.24f);
+                float woodTopY = cachedRailTop[r];
+                float woodBotY = cachedRailBottom[r] - feltH;
+                woodRailShaders[r] = new LinearGradient(0, woodTopY, 0, Math.max(woodTopY + 1f, woodBotY),
+                        new int[]{Color.rgb(26, 17, 12), woodTop, woodMid, woodBot},
+                        new float[]{0f, 0.25f, 0.60f, 1f}, Shader.TileMode.CLAMP);
+                feltRailShaders[r] = new LinearGradient(0, woodBotY, 0, Math.max(woodBotY + 1f, cachedRailBottom[r]),
+                        new int[]{feltTop, feltMid, feltBot},
+                        new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+                topShadowShaders[r] = new LinearGradient(0, top, 0, top + dp(10f),
+                        Color.argb(72, 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            }
+        } else {
+            float rowGap = rows > 1 ? dp(6f) : dp(2f);
+            float rowHeight = height / (float) rows;
+            for (int r = 0; r < rows; r++) {
+                cachedRailTop[r] = r * rowHeight;
+                cachedRailBottom[r] = r * rowHeight;
+                cachedRowTop[r] = r * rowHeight;
+                cachedRowBottom[r] = (r + 1) * rowHeight - rowGap;
+            }
         }
     }
 
@@ -451,6 +636,7 @@ public class TonalityPianoView extends PianoView {
 
         PianoEngine.prewarmRange(minMidi - 1, Math.min(108, warmMax + 1));
         cachedTextWidth = -1;
+        shaderCacheRows = -1;
 
         if (inval) {
             String orientation = getOrientationString();
@@ -478,7 +664,6 @@ public class TonalityPianoView extends PianoView {
             return;
         }
         int cur = Math.max(24, baseMidi);
-        // Find first in-scale note at or above baseMidi (prefer starting on root if nearby)
         int anchorOctave = Math.floorDiv(cur, 12) * 12;
         int candidate = anchorOctave + MusicTheory.floorMod12(rootNote);
         if (candidate < cur - 2) candidate += 12;
@@ -703,11 +888,11 @@ public class TonalityPianoView extends PianoView {
         float hKey = height / (float) Math.max(1, rows);
         float landscapeScale = landscape ? 0.80f : 1.0f;
 
-        cachedNoteTextSize = clampFloat(Math.min(wKey * 0.40f, hKey * 0.135f) * landscapeScale, 10f * density, 21f * density);
-        cachedIntervalTextSize = clampFloat(Math.min(wKey * 0.27f, hKey * 0.09f) * landscapeScale, 8.5f * density, 13.5f * density);
-        cachedBlackIntervalTextSize = clampFloat(Math.min(wKey * 0.23f, hKey * 0.08f) * landscapeScale, 7.5f * density, 12f * density);
+        cachedNoteTextSize = clampFloat(Math.min(wKey * 0.40f, hKey * 0.135f) * landscapeScale, 11f * density, 20f * density);
+        cachedIntervalTextSize = clampFloat(Math.min(wKey * 0.28f, hKey * 0.095f) * landscapeScale, 9.5f * density, 14f * density);
+        cachedBlackIntervalTextSize = clampFloat(Math.min(wKey * 0.23f, hKey * 0.082f) * landscapeScale, 8f * density, 12f * density);
         cachedDegreeTextSize = clampFloat(Math.min(wKey * 0.25f, hKey * 0.085f) * landscapeScale, 8.5f * density, 13f * density);
-        cachedSolfegeTextSize = clampFloat(Math.min(wKey * 0.27f, hKey * 0.085f) * landscapeScale, 8.5f * density, 13.5f * density);
+        cachedSolfegeTextSize = clampFloat(Math.min(wKey * 0.26f, hKey * 0.085f) * landscapeScale, 8.5f * density, 13.5f * density);
 
         notePaint.setTextSize(cachedNoteTextSize);
         rootNotePaint.setTextSize(cachedNoteTextSize);
@@ -715,6 +900,7 @@ public class TonalityPianoView extends PianoView {
         solfegePaint.setTextSize(cachedSolfegeTextSize);
         intervalWhitePaint.setTextSize(cachedIntervalTextSize);
         intervalBlackPaint.setTextSize(cachedBlackIntervalTextSize);
+        intervalBlackScalePaint.setTextSize(cachedBlackIntervalTextSize);
         intervalBlackRootPaint.setTextSize(cachedBlackIntervalTextSize);
         degreeTextPaint.setTextSize(cachedDegreeTextSize);
     }
@@ -726,25 +912,38 @@ public class TonalityPianoView extends PianoView {
         if (width <= 0 || height <= 0 || pitches == null || rows <= 0 || keys <= 0) {
             return -1;
         }
-        float rowHeight = height / (float) rows;
+        ensureRowLayoutAndShaders(width, height);
         float keyWidth = width / (float) keys;
         float ex = ev.getX(pidx);
         float ey = ev.getY(pidx);
 
-        int row = clamp((int) (ey / rowHeight), 0, rows - 1);
+        // Locate visual row matching rendered row bounds
+        int visualRow = rows - 1;
+        for (int r = 0; r < rows; r++) {
+            float midNext = (r < rows - 1)
+                    ? (cachedRowBottom[r] + cachedRowTop[r + 1]) * 0.5f
+                    : height + 1f;
+            if (ey < midNext) {
+                visualRow = r;
+                break;
+            }
+        }
+        visualRow = clamp(visualRow, 0, rows - 1);
         int key = clamp((int) (ex / keyWidth), 0, keys - 1);
 
         if (isScaleOnlyLayoutActive() && scaleOnlyMidis != null) {
-            int p = scaleOnlyMidis[row][key];
+            int p = scaleOnlyMidis[visualRow][key];
             return (p >= 0 && p < pressed.length) ? p : -1;
         }
 
-        float bWidth = keyWidth * 0.62f;
-        float bHeight = (rowHeight - dp(6)) * 0.56f;
-        int p = pitches[row][key];
+        float rowTop = cachedRowTop[visualRow];
+        float rowH = Math.max(1f, cachedRowBottom[visualRow] - rowTop);
+        float bWidth = keyWidth * (isObsidianGoldTheme() ? 0.59f : 0.62f);
+        float bHeight = rowH * (isObsidianGoldTheme() ? 0.615f : 0.56f);
+        int p = pitches[visualRow][key];
 
-        float localY = ey - row * rowHeight;
-        if (localY < bHeight) {
+        float localY = ey - rowTop;
+        if (localY >= 0f && localY < bHeight) {
             float localX = ex - key * keyWidth;
             if (localX < bWidth * 0.5f && hasBlackLeft(p)) {
                 --p;
@@ -767,6 +966,7 @@ public class TonalityPianoView extends PianoView {
         }
 
         ensureTextSizes(width, height);
+        ensureRowLayoutAndShaders(width, height);
         canvas.drawRect(0, 0, width, height, bedPaint);
 
         if (isScaleOnlyLayoutActive()) {
@@ -776,30 +976,52 @@ public class TonalityPianoView extends PianoView {
         }
     }
 
+    private void drawObsidianKeybedRail(Canvas canvas, int visualRow, int width) {
+        if (!isObsidianGoldTheme()) return;
+        float rTop = cachedRailTop[visualRow];
+        float rBottom = cachedRailBottom[visualRow];
+        float railH = rBottom - rTop;
+        if (railH < dp(6f)) return;
+
+        float feltH = Math.min(dp(4.5f), railH * 0.24f);
+        float woodBot = rBottom - feltH;
+
+        woodRailPaint.setShader(woodRailShaders[visualRow]);
+        canvas.drawRect(0f, rTop, width, woodBot, woodRailPaint);
+
+        // Subtle horizontal rosewood highlight sheen
+        float sheenY = rTop + (woodBot - rTop) * 0.34f;
+        canvas.drawRect(0f, sheenY, width, sheenY + dp(1.5f), woodSheenPaint);
+
+        // Concert-hall crimson felt strip
+        feltRailPaint.setShader(feltRailShaders[visualRow]);
+        canvas.drawRect(0f, woodBot, width, rBottom, feltRailPaint);
+    }
+
     private void drawScaleOnlyKeyboard(Canvas canvas, int width, int height) {
         if (scaleOnlyMidis == null) return;
-        float rowGap = rows > 1 ? dp(6) : dp(2);
-        float rowHeight = height / (float) rows;
+        boolean obsidian = isObsidianGoldTheme();
         float keyWidth = width / (float) keys;
-        float radius = dp(8);
-        float edgeDepth = dp(4f);
-        float inset = dp(2f);
+        float radius = dp(obsidian ? 5.5f : 8f);
+        float edgeDepth = dp(obsidian ? 7.5f : 4f);
+        float inset = dp(obsidian ? 1.5f : 2f);
 
         whiteWidth = Math.max(1, Math.round(keyWidth));
-        whiteHeight = Math.max(1, Math.round(rowHeight));
+        whiteHeight = Math.max(1, Math.round(height / (float) rows));
 
         MusicTheory.ScaleDef scaleDef = MusicTheory.getScale(scale);
         boolean preferFlats = MusicTheory.preferFlatsForRoot(rootNote);
 
         for (int row = 0; row < rows; row++) {
-            int pitchRow = getPitchRow(row);
-            float rowTop = pitchRow * rowHeight + dp(2);
-            float rowBottom = (pitchRow + 1) * rowHeight - rowGap;
+            int visualRow = getPitchRow(row);
+            drawObsidianKeybedRail(canvas, visualRow, width);
+            float rowTop = cachedRowTop[visualRow] + (obsidian ? 0f : dp(2));
+            float rowBottom = cachedRowBottom[visualRow];
 
             for (int key = 0; key < keys; key++) {
                 float left = Math.round(key * keyWidth) + inset;
                 float right = Math.round((key + 1) * keyWidth) - inset;
-                int p = scaleOnlyMidis[pitchRow][key];
+                int p = scaleOnlyMidis[visualRow][key];
                 int rel = MusicTheory.floorMod12(p - rootNote);
                 boolean isRoot = (rel == 0);
                 boolean isPressed = isPitchPressed(p);
@@ -822,29 +1044,41 @@ public class TonalityPianoView extends PianoView {
                     fillPaint = whitePressedPaint;
                     lipPaint = whitePressedPaint;
                 } else if (isRoot) {
-                    fillPaint = whiteRootPaint;
+                    if (obsidian) {
+                        gradientFillPaint.setShader(whiteRootShaders[visualRow]);
+                        fillPaint = gradientFillPaint;
+                    } else {
+                        fillPaint = whiteRootPaint;
+                    }
                     lipPaint = whiteRootEdgePaint;
                 } else {
-                    fillPaint = whiteScalePaint;
+                    if (obsidian) {
+                        gradientFillPaint.setShader(whiteScaleShaders[visualRow]);
+                        fillPaint = gradientFillPaint;
+                    } else {
+                        fillPaint = whiteScalePaint;
+                    }
                     lipPaint = whiteScaleEdgePaint;
                 }
 
-                if (!isPressed && !isPreview && playable) {
+                float activeLip = (!isPressed && !isPreview && playable) ? edgeDepth : dp(2f);
+                if (activeLip > dp(2.1f)) {
                     edgeRect.set(left, rowTop, right, rowBottom);
                     canvas.drawRoundRect(edgeRect, radius, radius, lipPaint);
-                    keyRect.set(left, rowTop, right, rowBottom - edgeDepth);
+                    keyRect.set(left, rowTop, right, rowBottom - activeLip);
                 } else {
                     keyRect.set(left, rowTop, right, rowBottom);
                 }
                 canvas.drawRoundRect(keyRect, radius, radius, fillPaint);
-                canvas.drawRoundRect(keyRect, radius, radius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+                if (isChordGuide || !obsidian) {
+                    canvas.drawRoundRect(keyRect, radius, radius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+                }
 
                 float cx = (left + right) * 0.5f;
                 if (isChordGuide) {
                     canvas.drawCircle(cx, rowTop + dp(12), dp(4.5f), chordGuideDotPaint);
                 }
 
-                // Degree pill near top-center
                 if (labelDegrees && playable) {
                     String deg = scaleDef.degreeLabelForRelativeSemitone(rel);
                     if (deg != null) {
@@ -859,7 +1093,7 @@ public class TonalityPianoView extends PianoView {
                 }
 
                 float midY = (rowTop + rowBottom) * 0.54f;
-                boolean darkFill = isPreview || (p == quizFlashMidi) || (isRoot && uiTheme == TonalityThemeManager.THEME_MINIMAL);
+                boolean darkFill = (!obsidian && isPreview) || (p == quizFlashMidi) || (isRoot && uiTheme == TonalityThemeManager.THEME_MINIMAL);
                 if (labelnotes) {
                     String noteLabel = MusicTheory.midiToNoteName(p, preferFlats);
                     Paint np = darkFill ? intervalBlackPaint : (isRoot ? rootNotePaint : notePaint);
@@ -873,27 +1107,28 @@ public class TonalityPianoView extends PianoView {
                 if (labelIntervals) {
                     String iv = MusicTheory.intervalName(p, rootNote);
                     Paint ip = darkFill ? intervalBlackPaint : intervalWhitePaint;
-                    canvas.drawText(iv, cx, rowBottom - edgeDepth - dp(6), ip);
+                    canvas.drawText(iv, cx, rowBottom - activeLip - dp(7), ip);
                 }
+            }
+
+            if (obsidian) {
+                castShadowPaint.setShader(topShadowShaders[visualRow]);
+                canvas.drawRect(0f, rowTop, width, rowTop + dp(10f), castShadowPaint);
             }
         }
     }
 
     private void drawStandardPianoKeyboard(Canvas canvas, int width, int height) {
-        float rowGap = rows > 1 ? dp(6) : dp(2);
-        float rowHeight = height / (float) rows;
+        boolean obsidian = isObsidianGoldTheme();
         float keyWidth = width / (float) keys;
-        float bWidth = keyWidth * 0.62f;
-        float bHeight = (rowHeight - rowGap) * 0.56f;
-        float whiteRadius = dp(5);
-        float blackRadius = dp(4);
-        float edgeDepth = dp(3.5f);
-        float keyInset = dp(0.75f);
+        float bWidth = keyWidth * (obsidian ? 0.59f : 0.62f);
+        float whiteRadius = dp(obsidian ? 5f : 5f);
+        float blackRadius = dp(obsidian ? 4.5f : 4f);
+        float edgeDepth = dp(obsidian ? 8.5f : 3.5f);
+        float keyInset = dp(obsidian ? 1.15f : 0.75f);
 
         whiteWidth = Math.max(1, Math.round(keyWidth));
-        whiteHeight = Math.max(1, Math.round(rowHeight));
         blackWidth = Math.max(1, Math.round(bWidth));
-        blackHeight = Math.max(1, Math.round(bHeight));
 
         MusicTheory.ScaleDef scaleDef = MusicTheory.getScale(scale);
         boolean scaleActive = scale > 0 && scaleDef.semitones.length > 0;
@@ -901,16 +1136,23 @@ public class TonalityPianoView extends PianoView {
         boolean lockOutOfScale = (scaleLockMode == SCALE_LOCK_MUTE && scaleActive);
 
         for (int row = 0; row < rows; ++row) {
-            int pitchRow = getPitchRow(row);
-            float rowTop = pitchRow * rowHeight;
-            float rowBottom = (pitchRow + 1) * rowHeight - rowGap;
+            int visualRow = getPitchRow(row);
+            drawObsidianKeybedRail(canvas, visualRow, width);
+
+            float rowTop = cachedRowTop[visualRow];
+            float rowBottom = cachedRowBottom[visualRow];
+            float rowH = Math.max(1f, rowBottom - rowTop);
+            float bHeight = rowH * (obsidian ? 0.615f : 0.56f);
             float blackBottom = rowTop + bHeight;
+
+            whiteHeight = Math.max(1, Math.round(rowH));
+            blackHeight = Math.max(1, Math.round(bHeight));
 
             // PASS 1: White keys
             for (int key = 0; key < keys; ++key) {
                 float left = Math.round(key * keyWidth) + keyInset;
                 float right = Math.round((key + 1) * keyWidth) - keyInset;
-                int p = pitches[pitchRow][key];
+                int p = pitches[visualRow][key];
                 int rel = MusicTheory.floorMod12(p - rootNote);
                 boolean inScale = scaleActive && scaleDef.containsRelativeSemitone(rel);
                 boolean isRoot = scaleActive && rel == 0;
@@ -936,31 +1178,51 @@ public class TonalityPianoView extends PianoView {
                     lipPaint = previewKeyPaint;
                 } else if (isPressed) {
                     fillPaint = whitePressedPaint;
-                    lipPaint = whitePressedPaint;
+                    lipPaint = obsidian ? whiteRootEdgePaint : whitePressedPaint;
                 } else if (isRoot) {
-                    fillPaint = whiteRootPaint;
+                    if (obsidian) {
+                        gradientFillPaint.setShader(whiteRootShaders[visualRow]);
+                        fillPaint = gradientFillPaint;
+                    } else {
+                        fillPaint = whiteRootPaint;
+                    }
                     lipPaint = whiteRootEdgePaint;
                 } else if (inScale) {
-                    fillPaint = whiteScalePaint;
+                    if (obsidian) {
+                        gradientFillPaint.setShader(whiteScaleShaders[visualRow]);
+                        fillPaint = gradientFillPaint;
+                    } else {
+                        fillPaint = whiteScalePaint;
+                    }
                     lipPaint = whiteScaleEdgePaint;
                 } else {
-                    fillPaint = whiteKeyPaint;
+                    if (obsidian) {
+                        gradientFillPaint.setShader(whiteNormalShaders[visualRow]);
+                        fillPaint = gradientFillPaint;
+                    } else {
+                        fillPaint = whiteKeyPaint;
+                    }
                     lipPaint = whiteEdgePaint;
                 }
 
-                if (!isPressed && !isPreview && playable && !isLocked) {
+                float activeLip = (!isPressed && !isPreview && playable && !isLocked)
+                        ? edgeDepth
+                        : (obsidian && isPressed ? dp(3f) : 0f);
+                if (activeLip > 0.5f) {
                     edgeRect.set(left, rowTop, right, rowBottom);
                     canvas.drawRoundRect(edgeRect, whiteRadius, whiteRadius, lipPaint);
-                    keyRect.set(left, rowTop, right, rowBottom - edgeDepth);
+                    keyRect.set(left, rowTop, right, rowBottom - activeLip);
                 } else {
                     keyRect.set(left, rowTop, right, rowBottom);
                 }
                 canvas.drawRoundRect(keyRect, whiteRadius, whiteRadius, fillPaint);
-                canvas.drawRoundRect(keyRect, whiteRadius, whiteRadius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+                if (isChordGuide || !obsidian) {
+                    canvas.drawRoundRect(keyRect, whiteRadius, whiteRadius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+                }
 
                 float centerX = (left + right) * 0.5f;
                 float lowerAreaTop = blackBottom + dp(4);
-                float lowerAreaBottom = rowBottom - (isPressed ? dp(4) : edgeDepth + dp(4));
+                float lowerAreaBottom = rowBottom - (activeLip > 0.5f ? activeLip + dp(6) : dp(6));
                 float lowerAreaHeight = Math.max(1f, lowerAreaBottom - lowerAreaTop);
 
                 if (isChordGuide) {
@@ -968,7 +1230,7 @@ public class TonalityPianoView extends PianoView {
                 }
 
                 if (isLocked) {
-                    continue; // Keep locked out-of-scale keys clean and visually subdued
+                    continue;
                 }
 
                 // Optional Scale Degree pill
@@ -985,23 +1247,25 @@ public class TonalityPianoView extends PianoView {
                     }
                 }
 
-                boolean darkTextBg = isPreview || (p == quizFlashMidi) || (isRoot && uiTheme == TonalityThemeManager.THEME_MINIMAL);
+                boolean darkTextBg = (!obsidian && isPreview)
+                        || (p == quizFlashMidi)
+                        || (isRoot && uiTheme == TonalityThemeManager.THEME_MINIMAL);
 
                 // Bottom-up stack in lower area: Interval -> Solfege -> Note Name
-                float cursorY = lowerAreaBottom - dp(2);
+                float cursorY = lowerAreaBottom - dp(1.5f);
 
                 if (labelIntervals) {
                     String ivLabel = MusicTheory.intervalName(p, rootNote);
                     Paint ivPaint = darkTextBg ? intervalBlackPaint : intervalWhitePaint;
                     canvas.drawText(ivLabel, centerX, cursorY, ivPaint);
-                    cursorY -= (cachedIntervalTextSize + dp(4));
+                    cursorY -= (cachedIntervalTextSize + dp(6));
                 }
 
                 if (labelSolfegeMode != MusicTheory.SOLFEGE_OFF && lowerAreaHeight > dp(28)) {
                     String solf = MusicTheory.solfegeName(p, rootNote, preferFlats, labelSolfegeMode);
                     Paint sPaint = darkTextBg ? intervalBlackPaint : solfegePaint;
                     canvas.drawText(solf, centerX, cursorY, sPaint);
-                    cursorY -= (cachedSolfegeTextSize + dp(4));
+                    cursorY -= (cachedSolfegeTextSize + dp(5));
                 }
 
                 boolean showNote = labelnotes && (!labelc || MusicTheory.floorMod12(p) == 0);
@@ -1013,25 +1277,31 @@ public class TonalityPianoView extends PianoView {
                 }
             }
 
-            // PASS 2: Complete black keys
-            int firstMidi = pitches[pitchRow][0];
+            // Soft top cast shadow from keybed rail onto white keys (Style A)
+            if (obsidian) {
+                castShadowPaint.setShader(topShadowShaders[visualRow]);
+                canvas.drawRect(0f, rowTop, width, rowTop + dp(9f), castShadowPaint);
+            }
+
+            // PASS 2: Complete black keys (drawn above top shadow so ebony keys sit cleanly on top)
+            int firstMidi = pitches[visualRow][0];
             if (hasBlackLeft(firstMidi)) {
-                drawBlackKey(canvas, -bWidth * 0.5f, bWidth * 0.5f, rowTop, blackBottom,
+                drawBlackKey(canvas, visualRow, -bWidth * 0.5f, bWidth * 0.5f, rowTop, blackBottom,
                         blackRadius, firstMidi - 1, scaleDef, scaleActive, lockOutOfScale, preferFlats, true, 0f, width);
             }
 
             for (int key = 0; key < keys - 1; ++key) {
-                int p = pitches[pitchRow][key];
+                int p = pitches[visualRow][key];
                 if (hasBlackRight(p)) {
                     float seamX = Math.round((key + 1) * keyWidth);
-                    drawBlackKey(canvas, seamX - bWidth * 0.5f, seamX + bWidth * 0.5f,
+                    drawBlackKey(canvas, visualRow, seamX - bWidth * 0.5f, seamX + bWidth * 0.5f,
                             rowTop, blackBottom, blackRadius, p + 1, scaleDef, scaleActive, lockOutOfScale, preferFlats, false, 0f, width);
                 }
             }
 
-            int lastMidi = pitches[pitchRow][keys - 1];
+            int lastMidi = pitches[visualRow][keys - 1];
             if (hasBlackRight(lastMidi)) {
-                drawBlackKey(canvas, width - bWidth * 0.5f, width + bWidth * 0.5f, rowTop, blackBottom,
+                drawBlackKey(canvas, visualRow, width - bWidth * 0.5f, width + bWidth * 0.5f, rowTop, blackBottom,
                         blackRadius, lastMidi + 1, scaleDef, scaleActive, lockOutOfScale, preferFlats, true, 0f, width);
             }
         }
@@ -1039,6 +1309,7 @@ public class TonalityPianoView extends PianoView {
 
     private void drawBlackKey(
             Canvas canvas,
+            int visualRow,
             float rawLeft,
             float rawRight,
             float top,
@@ -1053,6 +1324,7 @@ public class TonalityPianoView extends PianoView {
             float clipLeft,
             float clipRight
     ) {
+        boolean obsidian = isObsidianGoldTheme();
         int rel = MusicTheory.floorMod12(midi - rootNote);
         boolean inScale = scaleActive && scaleDef.containsRelativeSemitone(rel);
         boolean isRoot = scaleActive && rel == 0;
@@ -1061,6 +1333,16 @@ public class TonalityPianoView extends PianoView {
         boolean isPreview = (midi == previewActiveMidi) || playbackLightMidis.contains(midi);
         boolean isChordGuide = chordGuideMidis.contains(midi);
         boolean playable = PianoEngine.isPlayableMidi(midi, timbre, sustain);
+
+        float drawLeft = Math.max(clipLeft, rawLeft);
+        float drawRight = Math.min(clipRight, rawRight);
+        if (drawRight <= drawLeft) return;
+
+        // Soft cast drop shadow onto adjacent ivory keys in Style A
+        if (obsidian && !isPressed) {
+            shadowRect.set(drawLeft + dp(1.4f), top + dp(2f), drawRight + dp(2.2f), bottom + dp(3.5f));
+            canvas.drawRoundRect(shadowRect, radius, radius, blackShadowPaint);
+        }
 
         Paint fillPaint;
         if (!playable) {
@@ -1074,30 +1356,52 @@ public class TonalityPianoView extends PianoView {
         } else if (isPressed) {
             fillPaint = blackPressedPaint;
         } else if (isRoot) {
-            fillPaint = blackRootPaint;
+            if (obsidian) {
+                gradientFillPaint.setShader(blackRootShaders[visualRow]);
+                fillPaint = gradientFillPaint;
+            } else {
+                fillPaint = blackRootPaint;
+            }
         } else if (inScale) {
-            fillPaint = blackScalePaint;
+            if (obsidian) {
+                gradientFillPaint.setShader(blackScaleShaders[visualRow]);
+                fillPaint = gradientFillPaint;
+            } else {
+                fillPaint = blackScalePaint;
+            }
         } else {
-            fillPaint = blackKeyPaint;
+            if (obsidian) {
+                gradientFillPaint.setShader(blackBodyShaders[visualRow]);
+                fillPaint = gradientFillPaint;
+            } else {
+                fillPaint = blackKeyPaint;
+            }
         }
-
-        float drawLeft = Math.max(clipLeft, rawLeft);
-        float drawRight = Math.min(clipRight, rawRight);
-        if (drawRight <= drawLeft) return;
 
         keyRect.set(drawLeft, top, drawRight, bottom);
         canvas.drawRoundRect(keyRect, radius, radius, fillPaint);
 
-        if (!isPressed && !isPreview && !isLocked && playable && !isRoot && !inScale && midi != quizFlashMidi) {
-            float insetX = dp(2.2f);
-            float insetBottom = dp(5f);
-            if (drawRight - drawLeft > insetX * 2 + dp(3) && bottom - top > insetBottom + dp(6)) {
-                edgeRect.set(drawLeft + insetX, top + dp(1), drawRight - insetX, bottom - insetBottom);
-                canvas.drawRoundRect(edgeRect, dp(2), dp(2), blackBevelPaint);
+        // Raised glossy inner bevel on Style A ebony keys (and classic dark bevel on light themes)
+        if (!isPressed && !isPreview && !isLocked && playable && !isRoot && midi != quizFlashMidi) {
+            float insetX = dp(obsidian ? 3.2f : 2.2f);
+            float insetBottom = dp(obsidian ? 11.5f : 5f);
+            if (drawRight - drawLeft > insetX * 2 + dp(3) && bottom - top > insetBottom + dp(8)) {
+                edgeRect.set(drawLeft + insetX, top, drawRight - insetX, bottom - insetBottom);
+                if (obsidian && !inScale) {
+                    gradientFillPaint.setShader(blackBevelShaders[visualRow]);
+                    canvas.drawRoundRect(edgeRect, dp(2.8f), dp(2.8f), gradientFillPaint);
+                    canvas.drawRoundRect(edgeRect, dp(2.8f), dp(2.8f), blackBevelStrokePaint);
+                } else if (obsidian && inScale) {
+                    canvas.drawRoundRect(edgeRect, dp(2.8f), dp(2.8f), blackScaleStrokePaint);
+                } else if (!inScale) {
+                    canvas.drawRoundRect(edgeRect, dp(2f), dp(2f), blackBevelPaint);
+                }
             }
         }
 
-        canvas.drawRoundRect(keyRect, radius, radius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+        if (isChordGuide || !obsidian) {
+            canvas.drawRoundRect(keyRect, radius, radius, isChordGuide ? chordGuideStrokePaint : keyBorderPaint);
+        }
 
         if (!isEdgeHalf && (drawRight - drawLeft) >= dp(16)) {
             float centerX = (drawLeft + drawRight) * 0.5f;
@@ -1106,18 +1410,24 @@ public class TonalityPianoView extends PianoView {
             }
             if (isLocked) return;
 
-            Paint textPaint = (isRoot && !isPressed && !isPreview && midi != quizFlashMidi)
-                    ? intervalBlackRootPaint : intervalBlackPaint;
-            float cursorY = bottom - dp(6);
+            Paint textPaint;
+            if ((isRoot || (obsidian && isPreview)) && !isPressed && midi != quizFlashMidi) {
+                textPaint = intervalBlackRootPaint;
+            } else if (inScale && obsidian) {
+                textPaint = intervalBlackScalePaint;
+            } else {
+                textPaint = intervalBlackPaint;
+            }
+            float cursorY = bottom - dp(obsidian ? 16f : 6f);
 
             if (labelIntervals) {
                 canvas.drawText(MusicTheory.intervalName(midi, rootNote), centerX, cursorY, textPaint);
-                cursorY -= (cachedBlackIntervalTextSize + dp(4));
+                cursorY -= (cachedBlackIntervalTextSize + dp(4.5f));
             }
             if (labelBlackNotes && cursorY > top + cachedBlackIntervalTextSize + dp(8)) {
                 String bn = MusicTheory.pitchClassName(midi, preferFlats);
                 canvas.drawText(bn, centerX, cursorY, textPaint);
-                cursorY -= (cachedBlackIntervalTextSize + dp(4));
+                cursorY -= (cachedBlackIntervalTextSize + dp(4.5f));
             }
             if (labelDegrees && inScale && playable && cursorY > top + cachedBlackIntervalTextSize + dp(8)) {
                 String deg = scaleDef.degreeLabelForRelativeSemitone(rel);

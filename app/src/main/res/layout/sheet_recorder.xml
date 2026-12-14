@@ -90,6 +90,8 @@
     </LinearLayout>
 
     <com.google.android.material.switchmaterial.SwitchMaterial
+        app:thumbTint="@color/switch_thumb_selector"
+        app:trackTint="@color/switch_track_selector"
         android:id="@+id/rec_switch_loop"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

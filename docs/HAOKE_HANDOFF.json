@@ -15,10 +15,12 @@
   "upstreamVersion": "1.3-dev (master@7a044c4; latest F-Droid tag 1.2)",
   "applicationId": "net.currit.tonality.haoke",
   "qaApplicationId": "net.currit.tonality.haoke.qa",
-  "versionName": "1.3-haoke.2-qa",
-  "versionCode": 5,
-  "formalVersionName": "1.3-haoke.2",
-  "qaApkFilename": "调性钢琴键盘_1.3-haoke.2_QA测试版.apk",
-  "qaApkSha256": "19f7fcaf27da4f17b01f50eb08f02bddd84d39cd79795d16d8daec5f8c5e72da",
+  "versionName": "1.3-haoke.3-qa",
+  "versionCode": 6,
+  "formalVersionName": "1.3-haoke.3",
+  "uiStyle": "Style A — Concert Hall Obsidian & Champagne Gold (施坦威黑金音乐厅)",
+  "designSource": "design/style_a.haoke-ui.json",
+  "qaApkFilename": "调性钢琴键盘_1.3-haoke.3_QA测试版.apk",
+  "qaApkSha256": "63282cf408ec323cb24b7b2af99dd60d0c3644f9a6bc8a471db50e9895457ce3",
   "updatedAt": "2026-12-14"
 }

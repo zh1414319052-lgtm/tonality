@@ -145,12 +145,13 @@ public class CircleOfFifthsView extends View {
         // Inner minor background disc
         canvas.drawCircle(cx, cy, bandR, innerCircleBgPaint);
 
-        // Brand green ring separating major and relative minor
-        separatorBandPaint.setStrokeWidth(bandStroke);
+        // Refined champagne-gold / brand ring separating major and relative minor
+        separatorBandPaint.setStrokeWidth(maxR * 0.042f);
         canvas.drawCircle(cx, cy, bandR, separatorBandPaint);
 
-        // Center badge showing current root
+        // Center badge showing current root with hairline border
         canvas.drawCircle(cx, cy, centerR, centerDiscPaint);
+        canvas.drawCircle(cx, cy, centerR, strokePaint);
         centerTextPaint.setTextSize(maxR * 0.14f);
         String centerLabel = MusicTheory.DUAL_NOTE_NAMES[selectedRoot];
         if (centerLabel.length() > 3) {

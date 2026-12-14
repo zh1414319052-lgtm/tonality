@@ -76,10 +76,10 @@
             android:id="@+id/rows_remove"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_remove_row"
             android:src="@drawable/icon_remove"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
 
         <TextView
             android:id="@+id/text_rows_count"
@@ -94,10 +94,10 @@
             android:id="@+id/rows_add"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_add_row"
             android:src="@drawable/icon_add"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
     </LinearLayout>
 
     <!-- Keys per Row Stepper -->
@@ -121,10 +121,10 @@
             android:id="@+id/keys_remove"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_remove_key"
             android:src="@drawable/icon_remove"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
 
         <TextView
             android:id="@+id/text_keys_count"
@@ -139,10 +139,10 @@
             android:id="@+id/keys_add"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_add_key"
             android:src="@drawable/icon_add"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
     </LinearLayout>
 
     <!-- Pitch Shift Controls -->
@@ -167,42 +167,44 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_octave_down"
             android:src="@drawable/icon_backward"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
 
         <ImageButton
             android:id="@+id/sheet_step_down"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_step_down"
             android:src="@drawable/arrow_left"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
 
         <ImageButton
             android:id="@+id/sheet_step_up"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_step_up"
             android:src="@drawable/arrow_right"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
 
         <ImageButton
             android:id="@+id/sheet_octave_up"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_pill_surface"
+            android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_octave_up"
             android:src="@drawable/icon_forward"
-            app:tint="@color/textPrimary" />
+            app:tint="@color/dockIconTint" />
     </LinearLayout>
 
     <com.google.android.material.switchmaterial.SwitchMaterial
+        app:thumbTint="@color/switch_thumb_selector"
+        app:trackTint="@color/switch_track_selector"
         android:id="@+id/switch_rows_top_down"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

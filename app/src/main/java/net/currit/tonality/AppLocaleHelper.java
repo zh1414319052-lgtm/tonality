@@ -5,6 +5,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.LocaleList;
+import android.util.DisplayMetrics;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,11 +13,19 @@ import androidx.annotation.Nullable;
 import java.util.Locale;
 
 /**
- * Strict primary-system-language selector:
+ * Strict primary-system-language selector + safe app-level short-side DPI calibration:
  * - Primary language subtag == "zh" (any region/script: zh-CN, zh-TW, zh-HK, zh-SG, zh-Hans, zh-Hant) -> Simplified Chinese (zh-CN)
  * - Primary language subtag == "en" or any non-zh language (even if zh is a secondary fallback) -> English (en)
+ * - Safe app-level logical-width calibration only when shortSideDp > 430dp and shortSidePx >= 720px,
+ *   keeping Concert Hall UI chrome and piano proportions crisp on high-DPI / ultra-wide displays without mutating system settings.
  */
 public final class AppLocaleHelper {
+
+    private static final float MAX_COMFORTABLE_SHORT_SIDE_DP = 430f;
+    private static final float TARGET_CALIBRATED_SHORT_SIDE_DP = 390f;
+    private static final int MIN_SHORT_SIDE_PX = 720;
+    private static final float MIN_FONT_SCALE = 0.85f;
+    private static final float MAX_FONT_SCALE = 1.18f;
 
     private AppLocaleHelper() {
     }
@@ -73,8 +82,10 @@ public final class AppLocaleHelper {
     public static Context wrapContext(@NonNull Context base) {
         Locale target = resolveTargetLocale();
         Locale.setDefault(target);
-        Configuration config = new Configuration(base.getResources().getConfiguration());
+        Resources baseRes = base.getResources();
+        Configuration config = new Configuration(baseRes.getConfiguration());
         applyLocaleToConfiguration(config, target);
+        applySafeDisplayCalibration(config, baseRes.getDisplayMetrics());
         return base.createConfigurationContext(config);
     }
 
@@ -85,5 +96,26 @@ public final class AppLocaleHelper {
             config.setLocale(target);
         }
         config.setLayoutDirection(target);
+    }
+
+    private static void applySafeDisplayCalibration(@NonNull Configuration config, @Nullable DisplayMetrics dm) {
+        if (dm == null || dm.density <= 0f) {
+            return;
+        }
+        int shortSidePx = Math.min(dm.widthPixels, dm.heightPixels);
+        if (shortSidePx >= MIN_SHORT_SIDE_PX) {
+            float shortSideDp = shortSidePx / dm.density;
+            if (shortSideDp > MAX_COMFORTABLE_SHORT_SIDE_DP && shortSideDp < 600f) {
+                int calibratedDpi = Math.round(shortSidePx * 160f / TARGET_CALIBRATED_SHORT_SIDE_DP);
+                if (calibratedDpi >= 160 && calibratedDpi <= 720) {
+                    config.densityDpi = calibratedDpi;
+                }
+            }
+        }
+        if (config.fontScale > MAX_FONT_SCALE) {
+            config.fontScale = MAX_FONT_SCALE;
+        } else if (config.fontScale > 0f && config.fontScale < MIN_FONT_SCALE) {
+            config.fontScale = MIN_FONT_SCALE;
+        }
     }
 }

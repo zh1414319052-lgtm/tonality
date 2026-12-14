@@ -1,46 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
         <item name="colorOnPrimary">@color/colorOnPrimary</item>
-        <item name="colorSecondary">@color/colorAccent</item>
-        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondary">@color/colorPrimary</item>
+        <item name="colorSecondaryVariant">@color/colorPrimaryDark</item>
+        <item name="colorOnSecondary">@color/colorOnPrimary</item>
+        <item name="colorControlActivated">@color/colorPrimary</item>
+        <item name="colorControlNormal">@color/dockIconTint</item>
         <item name="android:colorBackground">@color/surfaceBackground</item>
         <item name="colorSurface">@color/surfaceCard</item>
         <item name="colorOnSurface">@color/textPrimary</item>
-        <item name="android:statusBarColor">@color/surfaceBackground</item>
-        <item name="android:navigationBarColor">@color/surfaceBackground</item>
+        <item name="android:windowBackground">@color/surfaceBackground</item>
+        <item name="android:statusBarColor">@color/hudBackground</item>
+        <item name="android:navigationBarColor">@color/dockBackground</item>
+        <item name="actionBarStyle">@style/TonalityActionBar</item>
+        <item name="alertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="materialAlertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="bottomSheetDialogTheme">@style/TonalityBottomSheetDialogTheme</item>
+        <item name="popupMenuStyle">@style/TonalityPopupMenu</item>
+        <item name="switchStyle">@style/TonalitySwitch</item>
     </style>
 
     <style name="TonalityMainTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
         <item name="colorOnPrimary">@color/colorOnPrimary</item>
-        <item name="colorSecondary">@color/colorAccent</item>
-        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondary">@color/colorPrimary</item>
+        <item name="colorSecondaryVariant">@color/colorPrimaryDark</item>
+        <item name="colorOnSecondary">@color/colorOnPrimary</item>
+        <item name="colorControlActivated">@color/colorPrimary</item>
         <item name="android:colorBackground">@color/surfaceBackground</item>
         <item name="colorSurface">@color/surfaceCard</item>
         <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="android:windowBackground">@color/surfaceBackground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="alertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="materialAlertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="bottomSheetDialogTheme">@style/TonalityBottomSheetDialogTheme</item>
+        <item name="popupMenuStyle">@style/TonalityPopupMenu</item>
+        <item name="switchStyle">@style/TonalitySwitch</item>
+    </style>
+
+    <style name="TonalityActionBar" parent="Widget.MaterialComponents.ActionBar.Solid">
+        <item name="background">@color/hudBackground</item>
+        <item name="titleTextStyle">@style/TonalityActionBarTitle</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="TonalityActionBarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <style name="TonalityPopupMenu" parent="Widget.MaterialComponents.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_sheet_card</item>
+    </style>
+
+    <style name="TonalitySwitch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="thumbTint">@color/switch_thumb_selector</item>
+        <item name="trackTint">@color/switch_track_selector</item>
     </style>
 
     <style name="TonalityAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="android:background">@color/surfaceCard</item>
         <item name="colorSurface">@color/surfaceCard</item>
         <item name="colorOnSurface">@color/textPrimary</item>
         <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorSecondary">@color/colorPrimary</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TonalityDialogTitleText</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TonalityDialogBodyText</item>
+        <item name="buttonBarPositiveButtonStyle">@style/TonalityDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/TonalityDialogNeutralButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/TonalityDialogNeutralButton</item>
+        <item name="shapeAppearanceOverlay">@style/TonalityDialogShape</item>
+    </style>
+
+    <style name="TonalityDialogTitleText" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TonalityDialogBodyText" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:textColor">@color/textSecondary</item>
+    </style>
+
+    <style name="TonalityDialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TonalityDialogNeutralButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/textSecondary</item>
+    </style>
+
+    <style name="TonalityDialogShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
     </style>
 
     <style name="TonalityBottomSheetDialogTheme" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
         <item name="colorSurface">@color/surfaceCard</item>
         <item name="colorOnSurface">@color/textPrimary</item>
         <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorSecondary">@color/colorPrimary</item>
+        <item name="colorControlActivated">@color/colorPrimary</item>
+        <item name="android:navigationBarColor">@color/surfaceCard</item>
         <item name="bottomSheetStyle">@style/TonalityModalBottomSheet</item>
     </style>
 
@@ -51,8 +120,8 @@
 
     <style name="TonalityBottomSheetShape" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">20dp</item>
-        <item name="cornerSizeTopRight">20dp</item>
+        <item name="cornerSizeTopLeft">22dp</item>
+        <item name="cornerSizeTopRight">22dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>

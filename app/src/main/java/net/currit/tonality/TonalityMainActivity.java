@@ -1,13 +1,21 @@
 package net.currit.tonality;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -17,6 +25,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -35,10 +44,10 @@ public class TonalityMainActivity extends BaseActivity {
     private TonalityPianoView piano;
     private TextView hudPrimary;
     private TextView hudSecondary;
-    private MaterialButton playScaleButton;
-    private MaterialButton sustainButton;
-    private MaterialButton rootNoteButton;
-    private MaterialButton scaleButton;
+    private TextView playScaleButton;
+    private TextView sustainButton;
+    private TextView rootNoteButton;
+    private TextView scaleButton;
     private View practiceStripScroll;
     private LinearLayout practiceStripContainer;
 
@@ -46,8 +55,8 @@ public class TonalityMainActivity extends BaseActivity {
     private View quizBar;
     private TextView quizPromptText;
     private TextView quizScoreText;
-    private MaterialButton quizReplayBtn;
-    private MaterialButton quizExitBtn;
+    private TextView quizReplayBtn;
+    private TextView quizExitBtn;
     private GridLayout quizOptionsGrid;
 
     private final TonalityDialogs dialogs = new TonalityDialogs();
@@ -117,6 +126,16 @@ public class TonalityMainActivity extends BaseActivity {
         ImageButton octaveDownButton = findViewById(R.id.keys_octave_down);
         ImageButton octaveUpButton = findViewById(R.id.keys_octave_up);
         ImageButton moreButton = findViewById(R.id.button_more);
+
+        // Attach restrained tactile spring micro-feedback to primary chrome buttons
+        attachPressSpring(sustainButton);
+        attachPressSpring(playScaleButton);
+        attachPressSpring(sizingButton);
+        attachPressSpring(octaveDownButton);
+        attachPressSpring(octaveUpButton);
+        attachPressSpring(rootNoteButton);
+        attachPressSpring(scaleButton);
+        attachPressSpring(moreButton);
 
         setupMelodyRecorder();
         setupMidiInput();
@@ -190,6 +209,24 @@ public class TonalityMainActivity extends BaseActivity {
 
         PianoEngine.prewarmRange(piano.getLowestVisibleMidi() - 1, piano.getHighestVisibleMidi() + 1);
         syncAllUi();
+    }
+
+    private void attachPressSpring(@NonNull View target) {
+        target.setOnTouchListener((v, event) -> {
+            boolean animEnabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+            if (!animEnabled) return false;
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.animate().cancel();
+                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(85L)
+                        .setInterpolator(new DecelerateInterpolator()).start();
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.animate().cancel();
+                v.animate().scaleX(1f).scaleY(1f).setDuration(135L)
+                        .setInterpolator(new DecelerateInterpolator()).start();
+            }
+            return false;
+        });
     }
 
     private void setupMelodyRecorder() {
@@ -289,13 +326,13 @@ public class TonalityMainActivity extends BaseActivity {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         boolean arpeggio = sp.getBoolean(TonalityDialogs.PREF_CHORD_ARPEGGIO, false);
 
-        // 1. If a chord guide is currently lit, offer a 1-tap Clear pill
+        // 1. If a chord guide is currently lit, offer a 1-tap Clear keycap
         if (piano.hasChordGuide()) {
-            MaterialButton clearChip = createStripChip(
+            TextView clearChip = createToolKeycap(
                     getString(R.string.chip_clear_chord),
-                    ContextCompat.getColor(this, R.color.colorAccent),
-                    ContextCompat.getColor(this, R.color.white),
-                    false
+                    true,
+                    ContextCompat.getColor(this, R.color.recordActive),
+                    ContextCompat.getColor(this, R.color.white)
             );
             clearChip.setOnClickListener(v -> {
                 piano.clearChordGuide();
@@ -307,21 +344,17 @@ public class TonalityMainActivity extends BaseActivity {
             practiceStripContainer.addView(clearChip);
         }
 
-        // 2. Diatonic Chords for current scale & root
+        // 2. Two-line hardware-keycap Diatonic Chords (Style A: I/C, ii/Dm, ..., vii°/Bdim)
         List<MusicTheory.DiatonicChord> diatonics =
                 MusicTheory.getDiatonicChords(piano.getScale(), piano.getRootNote());
         for (int i = 0; i < diatonics.size(); i++) {
             final int idx = i;
             final MusicTheory.DiatonicChord dc = diatonics.get(i);
-            boolean selected = (idx == selectedDiatonicIndex && piano.hasChordGuide());
-            String label = dc.roman + " " + dc.symbol;
-            MaterialButton chip = createStripChip(
-                    label,
-                    ContextCompat.getColor(this, selected ? R.color.chordGuideAccent : R.color.colorPrimaryContainer),
-                    ContextCompat.getColor(this, selected ? R.color.white : R.color.colorOnPrimaryContainer),
-                    false
-            );
-            chip.setOnClickListener(v -> {
+            boolean isGuideActive = (idx == selectedDiatonicIndex && piano.hasChordGuide());
+            // Highlight tonic I with subtle golden rim when no other chord guide is selected
+            boolean showGoldRim = isGuideActive || (!piano.hasChordGuide() && idx == 0);
+            View keycap = createDiatonicKeycap(dc.roman, dc.symbol, showGoldRim);
+            keycap.setOnClickListener(v -> {
                 if (selectedDiatonicIndex == idx && piano.hasChordGuide()) {
                     piano.clearChordGuide();
                     activeChordGuideTitle = null;
@@ -345,25 +378,20 @@ public class TonalityMainActivity extends BaseActivity {
                     renderIdleHud();
                 }
             });
-            practiceStripContainer.addView(chip);
+            practiceStripContainer.addView(keycap);
         }
 
-        // Visual divider between Diatonic Chords and Practice Studio Tools
+        // Crisp vertical divider between Diatonic Chords and Studio Tools
         View div = new View(this);
         div.setBackgroundColor(ContextCompat.getColor(this, R.color.surfaceStroke));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                Math.max(1, (int) density), (int) (18 * density));
+                Math.max(1, (int) density), (int) (24 * density));
         dlp.setMargins((int) (4 * density), 0, (int) (8 * density), 0);
         div.setLayoutParams(dlp);
         practiceStripContainer.addView(div);
 
-        // 3. Chord Dictionary pill
-        MaterialButton chordDictChip = createStripChip(
-                getString(R.string.chip_chords),
-                ContextCompat.getColor(this, R.color.surfaceElevated),
-                ContextCompat.getColor(this, R.color.textPrimary),
-                true
-        );
+        // 3. Chord Dictionary keycap
+        TextView chordDictChip = createToolKeycap(getString(R.string.chip_chords), false, 0, 0);
         chordDictChip.setOnClickListener(v -> dialogs.showChordDictionarySheet(
                 this,
                 piano,
@@ -393,54 +421,54 @@ public class TonalityMainActivity extends BaseActivity {
         ));
         practiceStripContainer.addView(chordDictChip);
 
-        // 4. Metronome pill
+        // 4. Metronome keycap
         boolean metroOn = PianoEngine.isMetronomeRunning();
         String metroLabel = metroOn
                 ? getString(R.string.chip_metronome_bpm, PianoEngine.getMetronomeBpm())
                 : getString(R.string.chip_metronome);
-        MaterialButton metroChip = createStripChip(
+        TextView metroChip = createToolKeycap(
                 metroLabel,
-                ContextCompat.getColor(this, metroOn ? R.color.colorPrimary : R.color.surfaceElevated),
-                ContextCompat.getColor(this, metroOn ? R.color.colorOnPrimary : R.color.textPrimary),
-                !metroOn
+                metroOn,
+                ContextCompat.getColor(this, R.color.keycapActiveBg),
+                ContextCompat.getColor(this, R.color.keycapActiveText)
         );
+        if (metroOn) {
+            metroChip.setBackgroundResource(R.drawable.bg_chord_keycap_active);
+        }
         metroChip.setOnClickListener(v -> dialogs.showMetronomeSheet(this, this::rebuildPracticeStrip));
         practiceStripContainer.addView(metroChip);
 
-        // 5. Ear & Key Quiz pill
-        MaterialButton quizChip = createStripChip(
-                getString(R.string.chip_quiz),
-                ContextCompat.getColor(this, R.color.surfaceElevated),
-                ContextCompat.getColor(this, R.color.textPrimary),
-                true
-        );
+        // 5. Ear & Key Quiz keycap
+        TextView quizChip = createToolKeycap(getString(R.string.chip_quiz), false, 0, 0);
         quizChip.setOnClickListener(v -> dialogs.showQuizSelectSheet(this, this::startQuizMode));
         practiceStripContainer.addView(quizChip);
 
-        // 6. Melody Recorder pill
+        // 6. Melody Recorder keycap
         boolean isRec = melodyRecorder != null && melodyRecorder.isRecording();
         boolean isPlay = melodyRecorder != null && melodyRecorder.isPlaying();
-        String recLabel;
-        int recBg;
-        int recFg;
+        TextView recChip;
         if (isRec) {
-            recLabel = getString(R.string.chip_recording_live, melodyRecorder.getRecordedNoteCount());
-            recBg = ContextCompat.getColor(this, R.color.recordActive);
-            recFg = ContextCompat.getColor(this, R.color.white);
+            recChip = createToolKeycap(
+                    getString(R.string.chip_recording_live, melodyRecorder.getRecordedNoteCount()),
+                    true,
+                    ContextCompat.getColor(this, R.color.recordActive),
+                    ContextCompat.getColor(this, R.color.white)
+            );
         } else if (isPlay) {
-            recLabel = getString(R.string.chip_playing_live);
-            recBg = ContextCompat.getColor(this, R.color.colorPrimary);
-            recFg = ContextCompat.getColor(this, R.color.colorOnPrimary);
+            recChip = createToolKeycap(
+                    getString(R.string.chip_playing_live),
+                    true,
+                    ContextCompat.getColor(this, R.color.keycapActiveBg),
+                    ContextCompat.getColor(this, R.color.keycapActiveText)
+            );
+            recChip.setBackgroundResource(R.drawable.bg_chord_keycap_active);
         } else {
-            recLabel = getString(R.string.chip_recorder);
-            recBg = ContextCompat.getColor(this, R.color.surfaceElevated);
-            recFg = ContextCompat.getColor(this, R.color.textPrimary);
+            recChip = createToolKeycap(getString(R.string.chip_recorder), false, 0, 0);
         }
-        MaterialButton recChip = createStripChip(recLabel, recBg, recFg, !isRec && !isPlay);
         recChip.setOnClickListener(v -> dialogs.showRecorderSheet(this, melodyRecorder, this::rebuildPracticeStrip));
         practiceStripContainer.addView(recChip);
 
-        // 7. Scale Lock quick cycle pill
+        // 7. Scale Lock quick cycle keycap
         int lockMode = piano.getScaleLockMode();
         String lockLabel;
         if (lockMode == TonalityPianoView.SCALE_LOCK_MUTE) {
@@ -451,42 +479,92 @@ public class TonalityMainActivity extends BaseActivity {
             lockLabel = getString(R.string.chip_scale_lock_off);
         }
         boolean lockActive = (lockMode != TonalityPianoView.SCALE_LOCK_OFF);
-        MaterialButton lockChip = createStripChip(
+        TextView lockChip = createToolKeycap(
                 lockLabel,
-                ContextCompat.getColor(this, lockActive ? R.color.hudChordBg : R.color.surfaceElevated),
-                ContextCompat.getColor(this, lockActive ? R.color.hudChordText : R.color.textPrimary),
-                !lockActive
+                lockActive,
+                ContextCompat.getColor(this, R.color.keycapActiveBg),
+                ContextCompat.getColor(this, R.color.keycapActiveText)
         );
+        if (lockActive) {
+            lockChip.setBackgroundResource(R.drawable.bg_chord_keycap_active);
+        }
         lockChip.setOnClickListener(v -> piano.cycleScaleLockMode());
         practiceStripContainer.addView(lockChip);
     }
 
-    private MaterialButton createStripChip(String text, int bgColor, int textColor, boolean outlined) {
+    private View createDiatonicKeycap(@NonNull String roman, @NonNull String symbol, boolean active) {
         float density = getResources().getDisplayMetrics().density;
-        MaterialButton btn = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btn.setText(text);
-        btn.setAllCaps(false);
-        btn.setSingleLine(true);
-        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        btn.setTextColor(textColor);
-        btn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(bgColor));
-        btn.setCornerRadius((int) (9 * density));
-        btn.setInsetTop(0);
-        btn.setInsetBottom(0);
-        btn.setMinWidth(0);
-        btn.setMinHeight(0);
-        btn.setPadding((int) (10 * density), 0, (int) (10 * density), 0);
-        if (outlined) {
-            btn.setStrokeColor(ContextCompat.getColorStateList(this, R.color.surfaceStroke));
-            btn.setStrokeWidth(Math.max(1, (int) density));
-        } else {
-            btn.setStrokeWidth(0);
-        }
+        LinearLayout cap = new LinearLayout(this);
+        cap.setOrientation(LinearLayout.VERTICAL);
+        cap.setGravity(Gravity.CENTER);
+        cap.setClickable(true);
+        cap.setFocusable(true);
+        cap.setBackgroundResource(active ? R.drawable.bg_chord_keycap_active : R.drawable.bg_chord_keycap);
+        cap.setMinimumWidth((int) (36 * density));
+        int hPad = (int) (6 * density);
+        cap.setPadding(hPad, (int) (3 * density), hPad, (int) (3 * density));
+
+        TextView tvRoman = new TextView(this);
+        tvRoman.setText(roman);
+        tvRoman.setIncludeFontPadding(false);
+        tvRoman.setSingleLine(true);
+        tvRoman.setGravity(Gravity.CENTER);
+        tvRoman.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        tvRoman.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.0f);
+        tvRoman.setTextColor(ContextCompat.getColor(
+                this, active ? R.color.keycapActiveText : R.color.keycapTextPrimary));
+
+        TextView tvSym = new TextView(this);
+        tvSym.setText(symbol);
+        tvSym.setIncludeFontPadding(false);
+        tvSym.setSingleLine(true);
+        tvSym.setGravity(Gravity.CENTER);
+        tvSym.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+        tvSym.setTextColor(ContextCompat.getColor(
+                this, active ? R.color.keycapActiveText : R.color.keycapTextSecondary));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = (int) (1.5f * density);
+        tvSym.setLayoutParams(slp);
+
+        cap.addView(tvRoman);
+        cap.addView(tvSym);
+
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (30 * density));
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (38 * density));
+        lp.setMarginEnd((int) (5.5f * density));
+        cap.setLayoutParams(lp);
+        attachPressSpring(cap);
+        return cap;
+    }
+
+    private TextView createToolKeycap(@NonNull String text, boolean customColors, int solidBgColor, int textColor) {
+        float density = getResources().getDisplayMetrics().density;
+        TextView btn = new TextView(this);
+        btn.setText(text);
+        btn.setSingleLine(true);
+        btn.setGravity(Gravity.CENTER);
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        btn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f);
+        int hPad = (int) (12 * density);
+        btn.setPadding(hPad, 0, hPad, 0);
+
+        if (customColors) {
+            btn.setBackgroundResource(R.drawable.bg_chord_keycap);
+            ViewCompat.setBackgroundTintList(btn, ColorStateList.valueOf(solidBgColor));
+            btn.setTextColor(textColor);
+        } else {
+            btn.setBackgroundResource(R.drawable.bg_chord_keycap);
+            btn.setTextColor(ContextCompat.getColor(this, R.color.keycapTextPrimary));
+        }
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (38 * density));
         lp.setMarginEnd((int) (6 * density));
         btn.setLayoutParams(lp);
+        attachPressSpring(btn);
         return btn;
     }
 
@@ -558,17 +636,17 @@ public class TonalityMainActivity extends BaseActivity {
             btn.setText(q.optionLabels[i]);
             btn.setAllCaps(false);
             btn.setSingleLine(true);
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             btn.setTextColor(ContextCompat.getColor(this, R.color.textPrimary));
-            btn.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.surfaceCard));
+            btn.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.surfaceElevated));
             btn.setStrokeColor(ContextCompat.getColorStateList(this, R.color.surfaceStroke));
             btn.setStrokeWidth(Math.max(1, (int) density));
-            btn.setCornerRadius((int) (8 * density));
+            btn.setCornerRadius((int) (10 * density));
             btn.setInsetTop(0);
             btn.setInsetBottom(0);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = 0;
-            lp.height = (int) (36 * density);
+            lp.height = (int) (38 * density);
             lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
             lp.setMargins(m, m, m, m);
             btn.setLayoutParams(lp);
@@ -629,7 +707,6 @@ public class TonalityMainActivity extends BaseActivity {
         boolean ok = quizManager.submitOption(optionIndex);
         quizAwaitingNext = true;
 
-        // Highlight answered & correct buttons
         for (int i = 0; i < quizOptionsGrid.getChildCount(); i++) {
             View child = quizOptionsGrid.getChildAt(i);
             if (child instanceof MaterialButton) {
@@ -666,12 +743,10 @@ public class TonalityMainActivity extends BaseActivity {
         boolean pedalOn = piano.isSustainPedal();
         sustainButton.setText(pedalOn ? R.string.action_sustain_on : R.string.action_sustain_off);
         if (pedalOn) {
-            sustainButton.setBackgroundTintList(
-                    ContextCompat.getColorStateList(this, R.color.colorPrimaryContainer));
-            sustainButton.setTextColor(ContextCompat.getColor(this, R.color.colorOnPrimaryContainer));
+            sustainButton.setBackgroundResource(R.drawable.bg_gold_outlined_pill);
+            sustainButton.setTextColor(ContextCompat.getColor(this, R.color.textGold));
         } else {
-            sustainButton.setBackgroundTintList(
-                    ContextCompat.getColorStateList(this, R.color.surfaceElevated));
+            sustainButton.setBackgroundResource(R.drawable.bg_dock_keycap);
             sustainButton.setTextColor(ContextCompat.getColor(this, R.color.textSecondary));
         }
     }
@@ -679,7 +754,14 @@ public class TonalityMainActivity extends BaseActivity {
     private void syncPlayScaleButton() {
         boolean playing = piano.isScalePreviewRunning();
         playScaleButton.setText(playing ? R.string.action_stop_scale : R.string.action_play_scale);
-        playScaleButton.setIconResource(playing ? R.drawable.ic_stop : R.drawable.ic_play_arrow);
+        Drawable icon = ContextCompat.getDrawable(this, playing ? R.drawable.ic_stop : R.drawable.ic_play_arrow);
+        if (icon != null) {
+            icon = DrawableCompat.wrap(icon.mutate());
+            DrawableCompat.setTint(icon, ContextCompat.getColor(this, R.color.colorOnPrimary));
+            int sizePx = Math.round(15f * getResources().getDisplayMetrics().density);
+            icon.setBounds(0, 0, sizePx, sizePx);
+        }
+        playScaleButton.setCompoundDrawablesRelative(icon, null, null, null);
     }
 
     private void renderIdleHud() {
@@ -728,7 +810,7 @@ public class TonalityMainActivity extends BaseActivity {
             String note = MusicTheory.midiToNoteName(midi, flats);
             String interval = MusicTheory.intervalName(midi, piano.getRootNote());
             String freq = MusicTheory.formatFrequency(midi, piano.getConcertA());
-            hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
+            hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.textGold));
             hudPrimary.setText(getString(R.string.hud_note_detail_format, note, interval, freq));
             hudSecondary.setText(piano.getVisibleRangeText());
             return;
@@ -748,7 +830,7 @@ public class TonalityMainActivity extends BaseActivity {
             hudPrimary.setText(getString(R.string.hud_chord_format, symbol, quality));
             hudSecondary.setText(noteList.toString());
         } else {
-            hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
+            hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.textGold));
             hudPrimary.setText(getString(R.string.hud_notes_format, noteList.toString()));
             hudSecondary.setText(piano.getVisibleRangeText());
         }

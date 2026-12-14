@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & Chrome (Light Studio / Classic) -->
+    <!-- Brand & Chrome (Optional Light Studio / Classic / Minimal) -->
     <color name="colorPrimary">#1F6B2A</color>
     <color name="colorPrimaryDark">#144A1C</color>
     <color name="colorPrimaryContainer">#E3F3E6</color>
@@ -9,12 +9,18 @@
     <color name="colorAccent">#B54708</color>
 
     <color name="surfaceBackground">#F6F7F4</color>
+    <color name="hudBackground">#F0F4EE</color>
+    <color name="stripBackground">#F8F9F6</color>
+    <color name="dockBackground">#FFFFFF</color>
     <color name="surfaceCard">#FFFFFF</color>
     <color name="surfaceElevated">#EDF1EB</color>
     <color name="surfaceStroke">#D7DFD4</color>
+    <color name="goldHairline">#D7DFD4</color>
+    <color name="goldBorder">#1F6B2A</color>
     <color name="textPrimary">#161D18</color>
     <color name="textSecondary">#526055</color>
-    <color name="hudBackground">#F0F4EE</color>
+    <color name="textGold">#144A1C</color>
+    <color name="dockIconTint">#1F2A22</color>
     <color name="hudBadgeBg">#DFECE1</color>
     <color name="hudBadgeText">#144A1C</color>
     <color name="hudChordBg">#FEF3C7</color>
@@ -26,11 +32,72 @@
     <color name="recordActive">#DC2626</color>
     <color name="lockedKeyWhite">#EBECE8</color>
     <color name="lockedKeyBlack">#4A4F53</color>
+    <color name="switchTrackOff">#CBD4C8</color>
+    <color name="switchThumbOff">#FFFFFF</color>
+    <color name="sheetHandleColor">#C4CEC1</color>
+    <color name="keycapBg">#EDF1EB</color>
+    <color name="keycapActiveBg">#DFECE1</color>
+    <color name="keycapStroke">#CFD9CC</color>
+    <color name="keycapActiveStroke">#1F6B2A</color>
+    <color name="keycapTextPrimary">#161D18</color>
+    <color name="keycapTextSecondary">#526055</color>
+    <color name="keycapActiveText">#144A1C</color>
 
     <color name="lightgrey">#EEEEEE</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#16181A</color>
     <color name="black_overlay">#66000000</color>
+
+    <!-- Style A: Steinway Concert Hall Obsidian & Champagne Gold Piano Palette -->
+    <color name="obsidianBedBg">#0E1013</color>
+    <color name="obsidianKeyBorder">#12151B</color>
+    <color name="obsidianWoodTop">#4C3222</color>
+    <color name="obsidianWoodMid">#2E1E15</color>
+    <color name="obsidianWoodBottom">#1A100B</color>
+    <color name="obsidianWoodSheen">#6A4832</color>
+    <color name="obsidianFeltTop">#4E1116</color>
+    <color name="obsidianFeltMid">#731A21</color>
+    <color name="obsidianFeltBottom">#3B0D11</color>
+
+    <color name="obsidianWhiteTop">#D4D1CA</color>
+    <color name="obsidianWhiteMid">#EAE8E0</color>
+    <color name="obsidianWhiteBottom">#D7D4CC</color>
+    <color name="obsidianWhiteLip">#A4A199</color>
+    <color name="obsidianWhitePressed">#E6CE91</color>
+
+    <color name="obsidianWhiteScaleTop">#DFD2AF</color>
+    <color name="obsidianWhiteScaleMid">#F7EED4</color>
+    <color name="obsidianWhiteScaleBottom">#EDE0BA</color>
+    <color name="obsidianWhiteScaleLip">#B5A88B</color>
+
+    <color name="obsidianWhiteRootTop">#BA8D36</color>
+    <color name="obsidianWhiteRootMid">#E2BF71</color>
+    <color name="obsidianWhiteRootBottom">#D0A54D</color>
+    <color name="obsidianWhiteRootLip">#8D6827</color>
+
+    <color name="obsidianBlackTop">#171B22</color>
+    <color name="obsidianBlackBottom">#0B0D11</color>
+    <color name="obsidianBlackBevelTop">#282E38</color>
+    <color name="obsidianBlackBevelBottom">#1D2129</color>
+    <color name="obsidianBlackBevelStroke">#3B424F</color>
+    <color name="obsidianBlackPressed">#524222</color>
+    <color name="obsidianBlackScaleTop">#55401C</color>
+    <color name="obsidianBlackScaleBottom">#372911</color>
+    <color name="obsidianBlackScaleStroke">#C9A150</color>
+    <color name="obsidianBlackRootTop">#EBC97A</color>
+    <color name="obsidianBlackRootBottom">#BA8C35</color>
+
+    <color name="obsidianNoteText">#1A150D</color>
+    <color name="obsidianIntervalWhite">#1E1912</color>
+    <color name="obsidianIntervalBlack">#E8CA84</color>
+    <color name="obsidianIntervalBlackScale">#F8E2A6</color>
+    <color name="obsidianIntervalBlackRoot">#17130B</color>
+    <color name="obsidianPreviewKey">#E5BE67</color>
+    <color name="obsidianDegreeBg">#2C2416</color>
+    <color name="obsidianDegreeText">#F1D48E</color>
+    <color name="obsidianSolfegeText">#7A5C24</color>
+    <color name="obsidianOutOfRangeWhite">#4A4945</color>
+    <color name="obsidianOutOfRangeBlack">#21242B</color>
 
     <!-- Studio Light Piano Palette -->
     <color name="pianoBedBg">#D7DDD5</color>
@@ -57,28 +124,6 @@
     <color name="studioPreviewKey">#2E8B57</color>
     <color name="studioOutOfRangeWhite">#E3E5E2</color>
     <color name="studioOutOfRangeBlack">#565B5E</color>
-
-    <!-- Concert Dark Piano Palette -->
-    <color name="darkBedBg">#0B0E11</color>
-    <color name="darkWhiteKey">#ECEEE9</color>
-    <color name="darkWhiteKeyEdge">#CFD4CD</color>
-    <color name="darkWhiteKeyBorder">#30383D</color>
-    <color name="darkWhiteKeyPressed">#B7D6BE</color>
-    <color name="darkWhiteScale">#F5D77F</color>
-    <color name="darkWhiteScaleEdge">#D3AE49</color>
-    <color name="darkWhiteRoot">#E0A024</color>
-    <color name="darkWhiteRootEdge">#B87E11</color>
-    <color name="darkBlackKey">#14181C</color>
-    <color name="darkBlackKeyBevel">#2B333B</color>
-    <color name="darkBlackKeyPressed">#3D6B4B</color>
-    <color name="darkBlackScale">#96670C</color>
-    <color name="darkBlackRoot">#E5A92E</color>
-    <color name="darkNoteText">#151C17</color>
-    <color name="darkIntervalWhite">#8F1F14</color>
-    <color name="darkIntervalBlack">#FFF8E7</color>
-    <color name="darkPreviewKey">#34A867</color>
-    <color name="darkOutOfRangeWhite">#484E52</color>
-    <color name="darkOutOfRangeBlack">#252A2E</color>
 
     <!-- Classic Tonality Palette (preserved heritage colors) -->
     <color name="classicWhiteKey">#FFFFFF</color>

@@ -1,0 +1,2658 @@
+{
+  "format": "haoke-ui-design",
+  "version": 1,
+  "id": "tonality_style_a",
+  "name": "调性钢琴键盘 Style A — 施坦威黑金音乐厅",
+  "revision": 4,
+  "tokens": {
+    "bg_obsidian": "#101215",
+    "bg_hud": "#14161A",
+    "bg_strip": "#15181E",
+    "bg_dock": "#131519",
+    "bg_card": "#181C22",
+    "bg_keycap": "#1E2229",
+    "bg_keycap_active": "#2E271A",
+    "stroke_titanium": "#343944",
+    "stroke_gold_subtle": "#5A4929",
+    "stroke_gold": "#C59E4F",
+    "gold_light": "#EED38F",
+    "gold_mid": "#DFB868",
+    "gold_deep": "#C2933D",
+    "gold_shadow": "#8D6827",
+    "ivory_top": "#E3D6B5",
+    "ivory_mid": "#F7EED4",
+    "ivory_bottom": "#EFE2BD",
+    "ivory_lip": "#B5A88B",
+    "ebony_body": "#111317",
+    "ebony_bevel": "#23272F",
+    "wood_top": "#4A3122",
+    "wood_mid": "#2E1E15",
+    "wood_bottom": "#1C110C",
+    "felt_crimson": "#6B181F",
+    "text_primary": "#F5F1E8",
+    "text_secondary": "#9E9789",
+    "text_gold": "#E8CA84",
+    "text_on_gold": "#17130B",
+    "shadow_gold": "#44D4A44C",
+    "shadow_dark": "#80000000"
+  },
+  "components": {},
+  "boards": [
+    {
+      "id": "home",
+      "name": "调性钢琴键盘首页 (Style A)",
+      "width": 360,
+      "height": 640,
+      "background": "$bg_obsidian",
+      "unit": "dp",
+      "scale": 1.0,
+      "state": "C自然大调 · 双排C3-B4 · 延音开 · 顺阶和弦条",
+      "children": [
+        {
+          "id": "canvas_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 640,
+          "radius": 0,
+          "fill": "$bg_obsidian",
+          "code": "root_bg"
+        },
+        {
+          "id": "hud_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 102,
+          "radius": 0,
+          "fill": "$bg_hud",
+          "code": "hud_bar"
+        },
+        {
+          "id": "status_time",
+          "type": "text",
+          "x": 16,
+          "y": 12,
+          "width": 48,
+          "height": 16,
+          "text": "14:30",
+          "fontSize": 11.5,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "status_time"
+        },
+        {
+          "id": "hud_primary",
+          "type": "text",
+          "x": 14,
+          "y": 53,
+          "width": 202,
+          "height": 20,
+          "text": "C 自然大调 · C D E F G A B",
+          "fontSize": 13.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "hud_primary"
+        },
+        {
+          "id": "hud_secondary",
+          "type": "text",
+          "x": 14,
+          "y": 75,
+          "width": 202,
+          "height": 15,
+          "text": "C3 – B4 · 轻触弹奏 · 多指识别和弦",
+          "fontSize": 10.5,
+          "fontWeight": 400,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "hud_secondary"
+        },
+        {
+          "id": "btn_sustain_bg",
+          "type": "rect",
+          "x": 224,
+          "y": 56,
+          "width": 55,
+          "height": 28,
+          "radius": 14,
+          "fill": "#191C21",
+          "stroke": "$stroke_gold",
+          "strokeWidth": 1.0,
+          "code": "button_sustain"
+        },
+        {
+          "id": "btn_sustain_txt",
+          "type": "text",
+          "x": 224,
+          "y": 60,
+          "width": 55,
+          "height": 20,
+          "text": "延音开",
+          "fontSize": 11.5,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "sustain_text"
+        },
+        {
+          "id": "btn_play_bg",
+          "type": "rect",
+          "x": 286,
+          "y": 56,
+          "width": 60,
+          "height": 28,
+          "radius": 14,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$gold_light"
+              },
+              {
+                "offset": 0.55,
+                "color": "$gold_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$gold_deep"
+              }
+            ]
+          },
+          "code": "button_play_scale"
+        },
+        {
+          "id": "btn_play_tri",
+          "type": "path",
+          "x": 298,
+          "y": 65,
+          "width": 7,
+          "height": 9,
+          "d": "M 0 0 L 7 4.5 L 0 9 Z",
+          "fill": "$text_on_gold",
+          "code": "play_tri"
+        },
+        {
+          "id": "btn_play_txt",
+          "type": "text",
+          "x": 308,
+          "y": 60,
+          "width": 32,
+          "height": 20,
+          "text": "试听",
+          "fontSize": 11.5,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "play_text"
+        },
+        {
+          "id": "hud_div",
+          "type": "rect",
+          "x": 0,
+          "y": 102,
+          "width": 360,
+          "height": 1,
+          "radius": 0,
+          "fill": "#252931",
+          "code": "hud_div"
+        },
+        {
+          "id": "strip_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 103,
+          "width": 360,
+          "height": 47,
+          "radius": 0,
+          "fill": "$bg_strip",
+          "code": "practice_strip"
+        },
+        {
+          "id": "dc_bg_0",
+          "type": "rect",
+          "x": 13.5,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap_active",
+          "stroke": "$stroke_gold",
+          "strokeWidth": 1.1,
+          "code": "diatonic_chip_0"
+        },
+        {
+          "id": "dc_rom_0",
+          "type": "text",
+          "x": 13.5,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "I",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_0"
+        },
+        {
+          "id": "dc_sym_0",
+          "type": "text",
+          "x": 11.5,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "C",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_0"
+        },
+        {
+          "id": "dc_bg_1",
+          "type": "rect",
+          "x": 43.0,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_1"
+        },
+        {
+          "id": "dc_rom_1",
+          "type": "text",
+          "x": 43.0,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "ii",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_1"
+        },
+        {
+          "id": "dc_sym_1",
+          "type": "text",
+          "x": 41.0,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "Dm",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_1"
+        },
+        {
+          "id": "dc_bg_2",
+          "type": "rect",
+          "x": 72.5,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_2"
+        },
+        {
+          "id": "dc_rom_2",
+          "type": "text",
+          "x": 72.5,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "iii",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_2"
+        },
+        {
+          "id": "dc_sym_2",
+          "type": "text",
+          "x": 70.5,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "Em",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_2"
+        },
+        {
+          "id": "dc_bg_3",
+          "type": "rect",
+          "x": 102.0,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_3"
+        },
+        {
+          "id": "dc_rom_3",
+          "type": "text",
+          "x": 102.0,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "IV",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_3"
+        },
+        {
+          "id": "dc_sym_3",
+          "type": "text",
+          "x": 100.0,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "F",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_3"
+        },
+        {
+          "id": "dc_bg_4",
+          "type": "rect",
+          "x": 131.5,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_4"
+        },
+        {
+          "id": "dc_rom_4",
+          "type": "text",
+          "x": 131.5,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "V",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_4"
+        },
+        {
+          "id": "dc_sym_4",
+          "type": "text",
+          "x": 129.5,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "G",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_4"
+        },
+        {
+          "id": "dc_bg_5",
+          "type": "rect",
+          "x": 161.0,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_5"
+        },
+        {
+          "id": "dc_rom_5",
+          "type": "text",
+          "x": 161.0,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "vi",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_5"
+        },
+        {
+          "id": "dc_sym_5",
+          "type": "text",
+          "x": 159.0,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "Am",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_5"
+        },
+        {
+          "id": "dc_bg_6",
+          "type": "rect",
+          "x": 190.5,
+          "y": 112,
+          "width": 25.0,
+          "height": 28.0,
+          "radius": 5.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "diatonic_chip_6"
+        },
+        {
+          "id": "dc_rom_6",
+          "type": "text",
+          "x": 190.5,
+          "y": 114,
+          "width": 25.0,
+          "height": 12.5,
+          "text": "vii°",
+          "fontSize": 9.8,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_rom_6"
+        },
+        {
+          "id": "dc_sym_6",
+          "type": "text",
+          "x": 188.5,
+          "y": 126,
+          "width": 29.0,
+          "height": 12.0,
+          "text": "Bdim",
+          "fontSize": 8.0,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "diatonic_sym_6"
+        },
+        {
+          "id": "strip_div",
+          "type": "rect",
+          "x": 225.5,
+          "y": 115,
+          "width": 1.0,
+          "height": 22,
+          "radius": 0,
+          "fill": "#2D323C",
+          "code": "strip_div"
+        },
+        {
+          "id": "tool_bg_chords",
+          "type": "rect",
+          "x": 234.5,
+          "y": 112,
+          "width": 39.0,
+          "height": 28,
+          "radius": 6,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "tool_chords"
+        },
+        {
+          "id": "tool_txt_chords",
+          "type": "text",
+          "x": 234.5,
+          "y": 116,
+          "width": 39.0,
+          "height": 20,
+          "text": "和弦库",
+          "fontSize": 9.5,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "tool_txt_chords"
+        },
+        {
+          "id": "tool_bg_metro",
+          "type": "rect",
+          "x": 278.5,
+          "y": 112,
+          "width": 39.0,
+          "height": 28,
+          "radius": 6,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "tool_metro"
+        },
+        {
+          "id": "tool_txt_metro",
+          "type": "text",
+          "x": 278.5,
+          "y": 116,
+          "width": 39.0,
+          "height": 20,
+          "text": "节拍器",
+          "fontSize": 9.5,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "tool_txt_metro"
+        },
+        {
+          "id": "tool_bg_quiz",
+          "type": "rect",
+          "x": 322.5,
+          "y": 112,
+          "width": 37.5,
+          "height": 28,
+          "radius": 6,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.8,
+          "code": "tool_quiz"
+        },
+        {
+          "id": "tool_txt_quiz",
+          "type": "text",
+          "x": 322.5,
+          "y": 116,
+          "width": 37.5,
+          "height": 20,
+          "text": "小练习",
+          "fontSize": 9.5,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "tool_txt_quiz"
+        },
+        {
+          "id": "row1_bed",
+          "type": "rect",
+          "x": 0,
+          "y": 150.0,
+          "width": 360,
+          "height": 195.0,
+          "radius": 0,
+          "fill": "#0E1013",
+          "code": "row1_bed"
+        },
+        {
+          "id": "row1_wlip_0",
+          "type": "rect",
+          "x": 2.0,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$gold_shadow",
+          "code": "row1_wlip_0"
+        },
+        {
+          "id": "row1_wkey_0",
+          "type": "rect",
+          "x": 2.0,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#B38632"
+              },
+              {
+                "offset": 0.14,
+                "color": "$gold_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#DCBA6D"
+              },
+              {
+                "offset": 1.0,
+                "color": "$gold_deep"
+              }
+            ]
+          },
+          "code": "row1_wkey_0"
+        },
+        {
+          "id": "row1_c_label",
+          "type": "text",
+          "x": 2.0,
+          "y": 289.0,
+          "width": 49.142857142857146,
+          "height": 22,
+          "text": "C3",
+          "fontSize": 15.5,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_c_label"
+        },
+        {
+          "id": "row1_wiv_0",
+          "type": "text",
+          "x": 2.0,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P1",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_0"
+        },
+        {
+          "id": "row1_wlip_1",
+          "type": "rect",
+          "x": 53.142857142857146,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_1"
+        },
+        {
+          "id": "row1_wkey_1",
+          "type": "rect",
+          "x": 53.142857142857146,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_1"
+        },
+        {
+          "id": "row1_wiv_1",
+          "type": "text",
+          "x": 53.142857142857146,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M2",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_1"
+        },
+        {
+          "id": "row1_wlip_2",
+          "type": "rect",
+          "x": 104.28571428571429,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_2"
+        },
+        {
+          "id": "row1_wkey_2",
+          "type": "rect",
+          "x": 104.28571428571429,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_2"
+        },
+        {
+          "id": "row1_wiv_2",
+          "type": "text",
+          "x": 104.28571428571429,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M3",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_2"
+        },
+        {
+          "id": "row1_wlip_3",
+          "type": "rect",
+          "x": 155.42857142857144,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_3"
+        },
+        {
+          "id": "row1_wkey_3",
+          "type": "rect",
+          "x": 155.42857142857144,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_3"
+        },
+        {
+          "id": "row1_wiv_3",
+          "type": "text",
+          "x": 155.42857142857144,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P4",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_3"
+        },
+        {
+          "id": "row1_wlip_4",
+          "type": "rect",
+          "x": 206.57142857142858,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_4"
+        },
+        {
+          "id": "row1_wkey_4",
+          "type": "rect",
+          "x": 206.57142857142858,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_4"
+        },
+        {
+          "id": "row1_wiv_4",
+          "type": "text",
+          "x": 206.57142857142858,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P5",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_4"
+        },
+        {
+          "id": "row1_wlip_5",
+          "type": "rect",
+          "x": 257.7142857142857,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_5"
+        },
+        {
+          "id": "row1_wkey_5",
+          "type": "rect",
+          "x": 257.7142857142857,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_5"
+        },
+        {
+          "id": "row1_wiv_5",
+          "type": "text",
+          "x": 257.7142857142857,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M6",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_5"
+        },
+        {
+          "id": "row1_wlip_6",
+          "type": "rect",
+          "x": 308.8571428571429,
+          "y": 333.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row1_wlip_6"
+        },
+        {
+          "id": "row1_wkey_6",
+          "type": "rect",
+          "x": 308.8571428571429,
+          "y": 150.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row1_wkey_6"
+        },
+        {
+          "id": "row1_wiv_6",
+          "type": "text",
+          "x": 308.8571428571429,
+          "y": 312.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M7",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_wiv_6"
+        },
+        {
+          "id": "row1_bkey_0",
+          "type": "rect",
+          "x": 35.14571428571429,
+          "y": 150.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row1_bkey_0"
+        },
+        {
+          "id": "row1_bbev_0",
+          "type": "rect",
+          "x": 39.14571428571429,
+          "y": 150.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row1_bbev_0"
+        },
+        {
+          "id": "row1_biv_0",
+          "type": "text",
+          "x": 36.14571428571429,
+          "y": 237.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m2",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_biv_0"
+        },
+        {
+          "id": "row1_bkey_1",
+          "type": "rect",
+          "x": 90.28857142857143,
+          "y": 150.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row1_bkey_1"
+        },
+        {
+          "id": "row1_bbev_1",
+          "type": "rect",
+          "x": 94.28857142857143,
+          "y": 150.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row1_bbev_1"
+        },
+        {
+          "id": "row1_biv_1",
+          "type": "text",
+          "x": 91.28857142857143,
+          "y": 237.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m3",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_biv_1"
+        },
+        {
+          "id": "row1_bkey_3",
+          "type": "rect",
+          "x": 188.57428571428574,
+          "y": 150.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row1_bkey_3"
+        },
+        {
+          "id": "row1_bbev_3",
+          "type": "rect",
+          "x": 192.57428571428574,
+          "y": 150.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row1_bbev_3"
+        },
+        {
+          "id": "row1_biv_3",
+          "type": "text",
+          "x": 189.57428571428574,
+          "y": 237.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "Tri",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_biv_3"
+        },
+        {
+          "id": "row1_bkey_4",
+          "type": "rect",
+          "x": 242.21714285714287,
+          "y": 150.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row1_bkey_4"
+        },
+        {
+          "id": "row1_bbev_4",
+          "type": "rect",
+          "x": 246.21714285714287,
+          "y": 150.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row1_bbev_4"
+        },
+        {
+          "id": "row1_biv_4",
+          "type": "text",
+          "x": 243.21714285714287,
+          "y": 237.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m6",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_biv_4"
+        },
+        {
+          "id": "row1_bkey_5",
+          "type": "rect",
+          "x": 295.86,
+          "y": 150.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row1_bkey_5"
+        },
+        {
+          "id": "row1_bbev_5",
+          "type": "rect",
+          "x": 299.86,
+          "y": 150.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row1_bbev_5"
+        },
+        {
+          "id": "row1_biv_5",
+          "type": "text",
+          "x": 296.86,
+          "y": 237.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m7",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row1_biv_5"
+        },
+        {
+          "id": "mid_wood_rail",
+          "type": "rect",
+          "x": 0,
+          "y": 346,
+          "width": 360,
+          "height": 21,
+          "radius": 0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#1D130E"
+              },
+              {
+                "offset": 0.25,
+                "color": "$wood_top"
+              },
+              {
+                "offset": 0.55,
+                "color": "$wood_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$wood_bottom"
+              }
+            ]
+          },
+          "code": "mid_wood_rail"
+        },
+        {
+          "id": "mid_wood_sheen",
+          "type": "rect",
+          "x": 0,
+          "y": 353,
+          "width": 360,
+          "height": 2.0,
+          "radius": 0,
+          "fill": "#65442F",
+          "opacity": 0.55,
+          "code": "mid_wood_sheen"
+        },
+        {
+          "id": "mid_felt_rail",
+          "type": "rect",
+          "x": 0,
+          "y": 367,
+          "width": 360,
+          "height": 5.0,
+          "radius": 0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#4E1116"
+              },
+              {
+                "offset": 0.5,
+                "color": "$felt_crimson"
+              },
+              {
+                "offset": 1.0,
+                "color": "#3B0D11"
+              }
+            ]
+          },
+          "code": "mid_felt_rail"
+        },
+        {
+          "id": "row2_bed",
+          "type": "rect",
+          "x": 0,
+          "y": 372.0,
+          "width": 360,
+          "height": 195.0,
+          "radius": 0,
+          "fill": "#0E1013",
+          "code": "row2_bed"
+        },
+        {
+          "id": "row2_wlip_0",
+          "type": "rect",
+          "x": 2.0,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$gold_shadow",
+          "code": "row2_wlip_0"
+        },
+        {
+          "id": "row2_wkey_0",
+          "type": "rect",
+          "x": 2.0,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#B38632"
+              },
+              {
+                "offset": 0.14,
+                "color": "$gold_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#DCBA6D"
+              },
+              {
+                "offset": 1.0,
+                "color": "$gold_deep"
+              }
+            ]
+          },
+          "code": "row2_wkey_0"
+        },
+        {
+          "id": "row2_c_label",
+          "type": "text",
+          "x": 2.0,
+          "y": 511.0,
+          "width": 49.142857142857146,
+          "height": 22,
+          "text": "C4",
+          "fontSize": 15.5,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_c_label"
+        },
+        {
+          "id": "row2_wiv_0",
+          "type": "text",
+          "x": 2.0,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P1",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_0"
+        },
+        {
+          "id": "row2_wlip_1",
+          "type": "rect",
+          "x": 53.142857142857146,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_1"
+        },
+        {
+          "id": "row2_wkey_1",
+          "type": "rect",
+          "x": 53.142857142857146,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_1"
+        },
+        {
+          "id": "row2_wiv_1",
+          "type": "text",
+          "x": 53.142857142857146,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M2",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_1"
+        },
+        {
+          "id": "row2_wlip_2",
+          "type": "rect",
+          "x": 104.28571428571429,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_2"
+        },
+        {
+          "id": "row2_wkey_2",
+          "type": "rect",
+          "x": 104.28571428571429,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_2"
+        },
+        {
+          "id": "row2_wiv_2",
+          "type": "text",
+          "x": 104.28571428571429,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M3",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_2"
+        },
+        {
+          "id": "row2_wlip_3",
+          "type": "rect",
+          "x": 155.42857142857144,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_3"
+        },
+        {
+          "id": "row2_wkey_3",
+          "type": "rect",
+          "x": 155.42857142857144,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_3"
+        },
+        {
+          "id": "row2_wiv_3",
+          "type": "text",
+          "x": 155.42857142857144,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P4",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_3"
+        },
+        {
+          "id": "row2_wlip_4",
+          "type": "rect",
+          "x": 206.57142857142858,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_4"
+        },
+        {
+          "id": "row2_wkey_4",
+          "type": "rect",
+          "x": 206.57142857142858,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_4"
+        },
+        {
+          "id": "row2_wiv_4",
+          "type": "text",
+          "x": 206.57142857142858,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "P5",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_4"
+        },
+        {
+          "id": "row2_wlip_5",
+          "type": "rect",
+          "x": 257.7142857142857,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_5"
+        },
+        {
+          "id": "row2_wkey_5",
+          "type": "rect",
+          "x": 257.7142857142857,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_5"
+        },
+        {
+          "id": "row2_wiv_5",
+          "type": "text",
+          "x": 257.7142857142857,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M6",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_5"
+        },
+        {
+          "id": "row2_wlip_6",
+          "type": "rect",
+          "x": 308.8571428571429,
+          "y": 555.0,
+          "width": 49.142857142857146,
+          "height": 11.0,
+          "radius": 4.5,
+          "fill": "$ivory_lip",
+          "code": "row2_wlip_6"
+        },
+        {
+          "id": "row2_wkey_6",
+          "type": "rect",
+          "x": 308.8571428571429,
+          "y": 372.0,
+          "width": 49.142857142857146,
+          "height": 186.0,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#D9CBA7"
+              },
+              {
+                "offset": 0.14,
+                "color": "$ivory_mid"
+              },
+              {
+                "offset": 0.85,
+                "color": "#F6EDD3"
+              },
+              {
+                "offset": 1.0,
+                "color": "$ivory_bottom"
+              }
+            ]
+          },
+          "code": "row2_wkey_6"
+        },
+        {
+          "id": "row2_wiv_6",
+          "type": "text",
+          "x": 308.8571428571429,
+          "y": 534.0,
+          "width": 49.142857142857146,
+          "height": 18,
+          "text": "M7",
+          "fontSize": 12.0,
+          "fontWeight": 600,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_wiv_6"
+        },
+        {
+          "id": "row2_bkey_0",
+          "type": "rect",
+          "x": 35.14571428571429,
+          "y": 372.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row2_bkey_0"
+        },
+        {
+          "id": "row2_bbev_0",
+          "type": "rect",
+          "x": 39.14571428571429,
+          "y": 372.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row2_bbev_0"
+        },
+        {
+          "id": "row2_biv_0",
+          "type": "text",
+          "x": 36.14571428571429,
+          "y": 459.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m2",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_biv_0"
+        },
+        {
+          "id": "row2_bkey_1",
+          "type": "rect",
+          "x": 90.28857142857143,
+          "y": 372.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row2_bkey_1"
+        },
+        {
+          "id": "row2_bbev_1",
+          "type": "rect",
+          "x": 94.28857142857143,
+          "y": 372.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row2_bbev_1"
+        },
+        {
+          "id": "row2_biv_1",
+          "type": "text",
+          "x": 91.28857142857143,
+          "y": 459.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m3",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_biv_1"
+        },
+        {
+          "id": "row2_bkey_3",
+          "type": "rect",
+          "x": 188.57428571428574,
+          "y": 372.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row2_bkey_3"
+        },
+        {
+          "id": "row2_bbev_3",
+          "type": "rect",
+          "x": 192.57428571428574,
+          "y": 372.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row2_bbev_3"
+        },
+        {
+          "id": "row2_biv_3",
+          "type": "text",
+          "x": 189.57428571428574,
+          "y": 459.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "Tri",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_biv_3"
+        },
+        {
+          "id": "row2_bkey_4",
+          "type": "rect",
+          "x": 242.21714285714287,
+          "y": 372.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row2_bkey_4"
+        },
+        {
+          "id": "row2_bbev_4",
+          "type": "rect",
+          "x": 246.21714285714287,
+          "y": 372.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row2_bbev_4"
+        },
+        {
+          "id": "row2_biv_4",
+          "type": "text",
+          "x": 243.21714285714287,
+          "y": 459.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m6",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_biv_4"
+        },
+        {
+          "id": "row2_bkey_5",
+          "type": "rect",
+          "x": 295.86,
+          "y": 372.0,
+          "width": 28.994285714285713,
+          "height": 119.925,
+          "radius": 4.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#16191F"
+              },
+              {
+                "offset": 0.8,
+                "color": "#101216"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0A0C0F"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 6,
+            "spread": 0,
+            "color": "#55000000"
+          },
+          "code": "row2_bkey_5"
+        },
+        {
+          "id": "row2_bbev_5",
+          "type": "rect",
+          "x": 299.86,
+          "y": 372.0,
+          "width": 20.994285714285713,
+          "height": 105.925,
+          "radius": 3.0,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#262B34"
+              },
+              {
+                "offset": 0.7,
+                "color": "#1E222A"
+              },
+              {
+                "offset": 1.0,
+                "color": "#343944"
+              }
+            ]
+          },
+          "stroke": "#393F4A",
+          "strokeWidth": 0.6,
+          "code": "row2_bbev_5"
+        },
+        {
+          "id": "row2_biv_5",
+          "type": "text",
+          "x": 296.86,
+          "y": 459.925,
+          "width": 26.994285714285713,
+          "height": 16,
+          "text": "m7",
+          "fontSize": 9.8,
+          "fontWeight": 500,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "row2_biv_5"
+        },
+        {
+          "id": "dock_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 568,
+          "width": 360,
+          "height": 72,
+          "radius": 0,
+          "fill": "$bg_dock",
+          "code": "control_dock"
+        },
+        {
+          "id": "dock_top_rule",
+          "type": "rect",
+          "x": 0,
+          "y": 568,
+          "width": 360,
+          "height": 1.2,
+          "radius": 0,
+          "fill": "$stroke_gold_subtle",
+          "code": "dock_top_rule"
+        },
+        {
+          "id": "btn_layout",
+          "type": "rect",
+          "x": 14,
+          "y": 581.0,
+          "width": 28,
+          "height": 28.0,
+          "radius": 6.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.9,
+          "code": "button_sizing"
+        },
+        {
+          "id": "btn_layout_frame",
+          "type": "rect",
+          "x": 20.5,
+          "y": 589.0,
+          "width": 15,
+          "height": 12,
+          "radius": 2.2,
+          "fill": "none",
+          "stroke": "$text_gold",
+          "strokeWidth": 1.2,
+          "code": "layout_frame"
+        },
+        {
+          "id": "btn_layout_split",
+          "type": "rect",
+          "x": 25.5,
+          "y": 589.5,
+          "width": 1.1,
+          "height": 11,
+          "radius": 0,
+          "fill": "$text_gold",
+          "code": "layout_split"
+        },
+        {
+          "id": "btn_oct_dn",
+          "type": "rect",
+          "x": 51.5,
+          "y": 581.0,
+          "width": 28,
+          "height": 28.0,
+          "radius": 6.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.9,
+          "code": "keys_octave_down"
+        },
+        {
+          "id": "btn_oct_dn_path",
+          "type": "path",
+          "x": 60.5,
+          "y": 590.5,
+          "width": 10,
+          "height": 9,
+          "d": "M 4.5 0 L 0 4.5 L 4.5 9 M 9.5 0 L 5 4.5 L 9.5 9",
+          "fill": "none",
+          "stroke": "$text_gold",
+          "strokeWidth": 1.4,
+          "code": "oct_dn_icon"
+        },
+        {
+          "id": "btn_oct_up",
+          "type": "rect",
+          "x": 86.5,
+          "y": 581.0,
+          "width": 28,
+          "height": 28.0,
+          "radius": 6.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.9,
+          "code": "keys_octave_up"
+        },
+        {
+          "id": "btn_oct_up_path",
+          "type": "path",
+          "x": 95.5,
+          "y": 590.5,
+          "width": 10,
+          "height": 9,
+          "d": "M 0.5 0 L 5 4.5 L 0.5 9 M 5.5 0 L 10 4.5 L 5.5 9",
+          "fill": "none",
+          "stroke": "$text_gold",
+          "strokeWidth": 1.4,
+          "code": "oct_up_icon"
+        },
+        {
+          "id": "btn_root_bg",
+          "type": "rect",
+          "x": 152,
+          "y": 581.0,
+          "width": 35.5,
+          "height": 28.0,
+          "radius": 14,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$gold_light"
+              },
+              {
+                "offset": 0.55,
+                "color": "$gold_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$gold_deep"
+              }
+            ]
+          },
+          "code": "button_root_note"
+        },
+        {
+          "id": "btn_root_txt",
+          "type": "text",
+          "x": 152,
+          "y": 584.0,
+          "width": 35.5,
+          "height": 22,
+          "text": "C",
+          "fontSize": 13.5,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "root_text"
+        },
+        {
+          "id": "btn_scale_bg",
+          "type": "rect",
+          "x": 194,
+          "y": 581.0,
+          "width": 75,
+          "height": 28.0,
+          "radius": 14,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$gold_light"
+              },
+              {
+                "offset": 0.55,
+                "color": "$gold_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$gold_deep"
+              }
+            ]
+          },
+          "code": "button_scale"
+        },
+        {
+          "id": "btn_scale_txt",
+          "type": "text",
+          "x": 194,
+          "y": 584.0,
+          "width": 75,
+          "height": 22,
+          "text": "自然大调",
+          "fontSize": 12.2,
+          "fontWeight": 700,
+          "fontFamily": "Noto Sans SC",
+          "fill": "$text_on_gold",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "scale_text"
+        },
+        {
+          "id": "btn_more",
+          "type": "rect",
+          "x": 318,
+          "y": 581.0,
+          "width": 28,
+          "height": 28.0,
+          "radius": 6.5,
+          "fill": "$bg_keycap",
+          "stroke": "$stroke_titanium",
+          "strokeWidth": 0.9,
+          "code": "button_more"
+        },
+        {
+          "id": "btn_more_dot_0",
+          "type": "ellipse",
+          "x": 330.8,
+          "y": 589.3,
+          "width": 2.4,
+          "height": 2.4,
+          "fill": "$text_gold",
+          "code": "more_dot_0"
+        },
+        {
+          "id": "btn_more_dot_1",
+          "type": "ellipse",
+          "x": 330.8,
+          "y": 593.8,
+          "width": 2.4,
+          "height": 2.4,
+          "fill": "$text_gold",
+          "code": "more_dot_1"
+        },
+        {
+          "id": "btn_more_dot_2",
+          "type": "ellipse",
+          "x": 330.8,
+          "y": 598.3,
+          "width": 2.4,
+          "height": 2.4,
+          "fill": "$text_gold",
+          "code": "more_dot_2"
+        },
+        {
+          "id": "gesture_bar",
+          "type": "rect",
+          "x": 132,
+          "y": 629,
+          "width": 96,
+          "height": 3.2,
+          "radius": 1.6,
+          "fill": "#E8E3D8",
+          "code": "gesture_bar"
+        }
+      ]
+    }
+  ]
+}

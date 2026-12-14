@@ -11,7 +11,9 @@ import android.widget.Toast;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 public class AboutTonalityActivity extends BaseActivity {
 
@@ -23,6 +25,14 @@ public class AboutTonalityActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about_tonality);
+
+        boolean darkMode = TonalityThemeManager.isDarkTheme(TonalityThemeManager.getSavedTheme(this));
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(!darkMode);
+            insetsController.setAppearanceLightNavigationBars(!darkMode);
+        }
 
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {

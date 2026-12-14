@@ -1,31 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & Chrome (Concert Dark) -->
-    <color name="colorPrimary">#3DA35D</color>
-    <color name="colorPrimaryDark">#1E5B31</color>
-    <color name="colorPrimaryContainer">#1C3323</color>
-    <color name="colorOnPrimary">#071A0D</color>
-    <color name="colorOnPrimaryContainer">#B8EBC5</color>
-    <color name="colorAccent">#F59E0B</color>
+    <!-- Style A: Concert Hall Obsidian & Champagne Gold (Default Night Theme) -->
+    <color name="colorPrimary">#DFB868</color>
+    <color name="colorPrimaryDark">#B88A34</color>
+    <color name="colorPrimaryContainer">#2D2619</color>
+    <color name="colorOnPrimary">#17130B</color>
+    <color name="colorOnPrimaryContainer">#F1D48E</color>
+    <color name="colorAccent">#E8CA84</color>
 
-    <color name="surfaceBackground">#111518</color>
-    <color name="surfaceCard">#1A2024</color>
-    <color name="surfaceElevated">#232B30</color>
-    <color name="surfaceStroke">#2E383F</color>
-    <color name="textPrimary">#F1F5F2</color>
-    <color name="textSecondary">#9EAFA4</color>
-    <color name="hudBackground">#161C20</color>
-    <color name="hudBadgeBg">#1E3526</color>
-    <color name="hudBadgeText">#A6E8B8</color>
-    <color name="hudChordBg">#3B2B10</color>
-    <color name="hudChordText">#FCD34D</color>
-    <color name="chordGuideAccent">#22D3EE</color>
-    <color name="chordGuideFill">#164E63</color>
+    <color name="surfaceBackground">#101215</color>
+    <color name="hudBackground">#14161A</color>
+    <color name="stripBackground">#15181E</color>
+    <color name="dockBackground">#131519</color>
+    <color name="surfaceCard">#181C22</color>
+    <color name="surfaceElevated">#1E2229</color>
+    <color name="surfaceStroke">#2E333D</color>
+    <color name="goldHairline">#5A4929</color>
+    <color name="goldBorder">#C59E4F</color>
+    <color name="textPrimary">#F5F1E8</color>
+    <color name="textSecondary">#9E9789</color>
+    <color name="textGold">#E8CA84</color>
+    <color name="dockIconTint">#E8CA84</color>
+    <color name="hudBadgeBg">#2D2619</color>
+    <color name="hudBadgeText">#F1D48E</color>
+    <color name="hudChordBg">#2E2514</color>
+    <color name="hudChordText">#F1D48E</color>
+    <color name="chordGuideAccent">#E8CA84</color>
+    <color name="chordGuideFill">#3B301B</color>
     <color name="quizCorrect">#22C55E</color>
     <color name="quizWrong">#EF4444</color>
-    <color name="recordActive">#F87171</color>
-    <color name="lockedKeyWhite">#353B40</color>
-    <color name="lockedKeyBlack">#1F2428</color>
+    <color name="recordActive">#E05252</color>
+    <color name="lockedKeyWhite">#35383F</color>
+    <color name="lockedKeyBlack">#191C22</color>
+    <color name="switchTrackOff">#2F343E</color>
+    <color name="switchThumbOff">#9E9789</color>
+    <color name="sheetHandleColor">#5A4E38</color>
+    <color name="keycapBg">#1E2229</color>
+    <color name="keycapActiveBg">#2E271A</color>
+    <color name="keycapStroke">#343944</color>
+    <color name="keycapActiveStroke">#C59E4F</color>
+    <color name="keycapTextPrimary">#F5F1E8</color>
+    <color name="keycapTextSecondary">#9E9789</color>
+    <color name="keycapActiveText">#F1D48E</color>
 
-    <color name="pianoBedBg">#0B0E11</color>
+    <color name="pianoBedBg">#0E1013</color>
 </resources>

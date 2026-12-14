@@ -619,7 +619,9 @@ public final class TonalityDialogs {
                 boolean running = PianoEngine.isMetronomeRunning();
                 startStopBtn.setText(running ? R.string.metro_stop : R.string.metro_start);
                 startStopBtn.setBackgroundTintList(ContextCompat.getColorStateList(
-                        activity, running ? R.color.colorAccent : R.color.colorPrimary));
+                        activity, running ? R.color.recordActive : R.color.colorPrimary));
+                startStopBtn.setTextColor(ContextCompat.getColor(
+                        activity, running ? R.color.white : R.color.colorOnPrimary));
             }
         };
 
@@ -721,6 +723,8 @@ public final class TonalityDialogs {
                 actionBtn.setText(rec ? R.string.rec_stop_save : R.string.rec_start);
                 actionBtn.setBackgroundTintList(ContextCompat.getColorStateList(
                         activity, rec ? R.color.recordActive : R.color.colorPrimary));
+                actionBtn.setTextColor(ContextCompat.getColor(
+                        activity, rec ? R.color.white : R.color.colorOnPrimary));
             }
             if (stopPlayBtn != null) {
                 stopPlayBtn.setVisibility(recorder.isPlaying() ? View.VISIBLE : View.GONE);
@@ -1027,7 +1031,7 @@ public final class TonalityDialogs {
         }
 
         if (btnSolfege != null) {
-            btnSolfege.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity)
+            btnSolfege.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity, R.style.TonalityAlertDialogTheme)
                     .setTitle(R.string.title_solfege_select)
                     .setSingleChoiceItems(solfegeNames, piano.getLabelSolfegeMode(), (dlg, which) -> {
                         piano.setLabelSolfegeMode(which);
@@ -1039,7 +1043,7 @@ public final class TonalityDialogs {
         }
 
         if (btnTimbre != null) {
-            btnTimbre.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity)
+            btnTimbre.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity, R.style.TonalityAlertDialogTheme)
                     .setTitle(R.string.title_timbre_select)
                     .setSingleChoiceItems(timbreNames, piano.getTimbre(), (dlg, which) -> {
                         piano.setTimbre(which);
@@ -1051,7 +1055,7 @@ public final class TonalityDialogs {
         }
 
         if (btnScaleLock != null) {
-            btnScaleLock.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity)
+            btnScaleLock.setOnClickListener(v -> new MaterialAlertDialogBuilder(activity, R.style.TonalityAlertDialogTheme)
                     .setTitle(R.string.title_scale_lock_select)
                     .setSingleChoiceItems(lockNames, piano.getScaleLockMode(), (dlg, which) -> {
                         piano.setScaleLockMode(which);
@@ -1065,13 +1069,13 @@ public final class TonalityDialogs {
         if (btnTheme != null) {
             btnTheme.setOnClickListener(v -> {
                 String[] themeNames = {
-                        activity.getString(R.string.theme_studio_light),
                         activity.getString(R.string.theme_concert_dark),
+                        activity.getString(R.string.theme_studio_light),
                         activity.getString(R.string.theme_classic),
                         activity.getString(R.string.theme_minimal)
                 };
                 int current = TonalityThemeManager.getSavedTheme(activity);
-                new MaterialAlertDialogBuilder(activity)
+                new MaterialAlertDialogBuilder(activity, R.style.TonalityAlertDialogTheme)
                         .setTitle(R.string.title_theme_select)
                         .setSingleChoiceItems(themeNames, current, (dlg, which) -> {
                             boolean darkChanged = TonalityThemeManager.isDarkTheme(current)
@@ -1101,7 +1105,7 @@ public final class TonalityDialogs {
                         selected = i;
                     }
                 }
-                new MaterialAlertDialogBuilder(activity)
+                new MaterialAlertDialogBuilder(activity, R.style.TonalityAlertDialogTheme)
                         .setTitle(R.string.title_concert_a)
                         .setSingleChoiceItems(items, selected, (dlg, which) -> {
                             piano.setConcertA(CONCERT_A_PRESETS[which]);
