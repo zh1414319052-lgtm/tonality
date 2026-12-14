@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
@@ -15,7 +15,7 @@
         <item name="android:windowBackground">@color/surfaceBackground</item>
         <item name="android:statusBarColor">@color/hudBackground</item>
         <item name="android:navigationBarColor">@color/dockBackground</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
         <item name="actionBarStyle">@style/TonalityActionBar</item>
         <item name="alertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="materialAlertDialogTheme">@style/TonalityAlertDialogTheme</item>
@@ -38,7 +38,7 @@
         <item name="android:windowBackground">@color/surfaceBackground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
         <item name="alertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="materialAlertDialogTheme">@style/TonalityAlertDialogTheme</item>
         <item name="bottomSheetDialogTheme">@style/TonalityBottomSheetDialogTheme</item>

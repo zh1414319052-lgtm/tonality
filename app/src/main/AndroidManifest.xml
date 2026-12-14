@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Strictly for read-only single-domain https://haoke.org Ed25519 signed update metadata check -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".TonalityApp"
         android:allowBackup="true"
@@ -16,7 +19,8 @@
             android:name=".AboutTonalityActivity"
             android:exported="false"
             android:label="@string/about_title"
-            android:parentActivityName=".TonalityMainActivity" />
+            android:parentActivityName=".TonalityMainActivity"
+            android:theme="@style/TonalityMainTheme" />
 
         <activity
             android:name=".TonalityMainActivity"

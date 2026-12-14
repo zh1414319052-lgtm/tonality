@@ -25,8 +25,8 @@
     <color name="hudBadgeText">#F1D48E</color>
     <color name="hudChordBg">#2E2514</color>
     <color name="hudChordText">#F1D48E</color>
-    <color name="chordGuideAccent">#E8CA84</color>
-    <color name="chordGuideFill">#3B301B</color>
+    <color name="chordGuideAccent">#D93D4B</color>
+    <color name="chordGuideFill">#47171C</color>
     <color name="quizCorrect">#22C55E</color>
     <color name="quizWrong">#EF4444</color>
     <color name="recordActive">#E05252</color>

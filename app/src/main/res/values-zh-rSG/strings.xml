@@ -19,7 +19,7 @@
     <string name="title_recorder">旋律草稿录制与慢速跟弹</string>
 
     <!-- Main HUD & Toolbar -->
-    <string name="hud_tap_to_play">轻触琴键弹奏 · 多指同按自动识别和弦</string>
+    <string name="hud_tap_to_play">轻触弹奏 · 多指识别和弦</string>
     <string name="hud_range_format">%1$s – %2$s</string>
     <string name="hud_note_detail_format">%1$s · %2$s · %3$s Hz</string>
     <string name="hud_chord_format">和弦：%1$s（%2$s）</string>
@@ -251,7 +251,7 @@
     <!-- About Screen -->
     <string name="about_version_format">版本 %1$s</string>
     <string name="about_community_badge">基于 sluedecke/tonality 开源项目 · 浩科社区体验优化版本</string>
-    <string name="about_description">调性钢琴键盘（Tonality）是一款免费、离线、零权限的开源安卓乐理与钢琴练习工具，集成了多排键盘、20 种音阶与顺阶和弦亮键、和弦字典、锁调防弹错、Do Re Mi 唱名、听音认键练习、精准节拍器、多音色力度触控、USB/蓝牙 MIDI 键盘联动与本地旋律慢速跟弹。</string>
+    <string name="about_description">调性钢琴键盘（Tonality）是一款免费开源的安卓乐理与钢琴练习工具（核心演奏与乐理纯离线、无敏感权限），集成了多排键盘、20 种音阶与顺阶和弦亮键、和弦字典、锁调防弹错、Do Re Mi 唱名、听音认键练习、精准节拍器、多音色力度触控、USB/蓝牙 MIDI 键盘联动与本地旋律慢速跟弹。</string>
     <string name="about_section_haoke">社区主页</string>
     <string name="about_haoke_title">浩科工具站</string>
     <string name="about_haoke_subtitle">https://haoke.org</string>
@@ -260,4 +260,19 @@
     <string name="about_open_upstream">访问上游 GitHub 仓库</string>
     <string name="about_open_semitone">访问 Semitone 项目主页</string>
     <string name="about_open_browser_error">未找到可用的系统浏览器打开链接。</string>
+    <!-- Signed Haoke Update Notifications -->
+    <string name="update_check_action">检查浩科版更新</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_up_to_date">当前已是浩科版最新版本。</string>
+    <string name="update_incompatible">发现新版本，但暂不适配当前设备的系统或架构。</string>
+    <string name="update_check_failed">暂时无法获取更新信息，请稍后再试。</string>
+    <string name="update_privacy_disclosure">钢琴演奏、采样音频与全部乐理练习功能纯离线运行；仅在检查更新时单域只读获取 haoke.org 的 Ed25519 签名版本元数据，无埋点、无设备标识采集。</string>
+    <string name="update_dialog_title">发现浩科版新版本</string>
+    <string name="update_dialog_version">版本 %1$s</string>
+    <string name="update_notes_empty">暂无更新说明。</string>
+    <string name="update_action_download">前往下载</string>
+    <string name="update_action_version_page">在 haoke.org 查看版本详情</string>
+    <string name="update_action_later">稍后</string>
+    <string name="update_action_ignore">忽略此版本</string>
 </resources>
+

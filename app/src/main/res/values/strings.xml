@@ -260,4 +260,19 @@
     <string name="about_open_upstream">View Upstream Repository (GitHub)</string>
     <string name="about_open_semitone">Visit Semitone Project</string>
     <string name="about_open_browser_error">No browser app found to open this link.</string>
+    <!-- Signed Haoke Update Notifications -->
+    <string name="update_check_action">Check for Haoke updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are already on the latest Haoke edition.</string>
+    <string name="update_incompatible">A newer version is available, but it does not support this device.</string>
+    <string name="update_check_failed">Update check is currently unavailable. Please try again later.</string>
+    <string name="update_privacy_disclosure">Core piano, audio, and music-theory features work 100% offline. Checking for updates only fetches Ed25519-signed version metadata from haoke.org without telemetry or device IDs.</string>
+    <string name="update_dialog_title">New Haoke Edition Available</string>
+    <string name="update_dialog_version">Version %1$s</string>
+    <string name="update_notes_empty">No release notes provided.</string>
+    <string name="update_action_download">Download</string>
+    <string name="update_action_version_page">View release details on haoke.org</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_ignore">Ignore this version</string>
 </resources>
+

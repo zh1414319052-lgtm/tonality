@@ -67,27 +67,22 @@
     </LinearLayout>
 
     <!-- Follow-Along Speed & Loop -->
-    <LinearLayout
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginBottom="6dp"
+        android:text="@string/rec_speed_label"
+        android:textColor="@color/colorPrimary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/rec_speed_label"
-            android:textColor="@color/textPrimary"
-            android:textSize="14sp" />
-
-        <LinearLayout
-            android:id="@+id/rec_speed_row"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/rec_speed_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:orientation="horizontal" />
 
     <com.google.android.material.switchmaterial.SwitchMaterial
         app:thumbTint="@color/switch_thumb_selector"

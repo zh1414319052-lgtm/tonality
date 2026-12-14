@@ -16,19 +16,19 @@
         android:layout_height="wrap_content"
         android:background="@color/hudBackground"
         android:gravity="center_vertical"
-        android:minHeight="58dp"
+        android:minHeight="56dp"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="9dp">
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingEnd="10dp">
+            android:paddingEnd="8dp">
 
             <TextView
                 android:id="@+id/hud_primary"
@@ -37,7 +37,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/textPrimary"
-                android:textSize="15.5sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="C 自然大调 · C D E F G A B" />
 
@@ -49,44 +49,44 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/textSecondary"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 tools:text="C3 – B4 · 轻触弹奏 · 多指识别和弦" />
         </LinearLayout>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/button_sustain"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_marginEnd="7dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_gold_outlined_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:minWidth="60dp"
-            android:paddingStart="13dp"
-            android:paddingEnd="13dp"
+            android:minWidth="52dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:singleLine="true"
             android:text="@string/action_sustain_on"
             android:textColor="@color/textGold"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/button_play_scale"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_gold_pill"
             android:clickable="true"
-            android:drawablePadding="4dp"
+            android:drawablePadding="3dp"
             android:focusable="true"
             android:gravity="center"
-            android:minWidth="66dp"
-            android:paddingStart="11dp"
-            android:paddingEnd="13dp"
+            android:minWidth="58dp"
+            android:paddingStart="9dp"
+            android:paddingEnd="11dp"
             android:singleLine="true"
             android:text="@string/action_play_scale"
             android:textColor="@color/colorOnPrimary"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             app:drawableStartCompat="@drawable/ic_play_arrow"
             app:drawableTint="@color/colorOnPrimary" />
@@ -104,10 +104,10 @@
         android:layout_height="wrap_content"
         android:background="@color/stripBackground"
         android:clipToPadding="false"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp"
+        android:paddingStart="10dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="7dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -221,45 +221,45 @@
         android:layout_height="wrap_content"
         android:background="@color/dockBackground"
         android:gravity="center_vertical"
-        android:minHeight="62dp"
+        android:minHeight="58dp"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="9dp">
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp">
 
         <ImageButton
             android:id="@+id/button_sizing"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="7dp"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_adjust_keyboard"
-            android:padding="9dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_layout_split"
             app:tint="@color/dockIconTint" />
 
         <ImageButton
             android:id="@+id/keys_octave_down"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="6dp"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_octave_down"
-            android:padding="9dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/icon_backward"
             app:tint="@color/dockIconTint" />
 
         <ImageButton
             android:id="@+id/keys_octave_up"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_octave_up"
-            android:padding="9dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/icon_forward"
             app:tint="@color/dockIconTint" />
@@ -267,27 +267,27 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/button_root_note"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:layout_marginEnd="8dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_gold_pill"
             android:clickable="true"
             android:contentDescription="@string/cd_select_root"
             android:focusable="true"
             android:gravity="center"
-            android:minWidth="52dp"
-            android:paddingStart="13dp"
-            android:paddingEnd="13dp"
+            android:minWidth="44dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:singleLine="true"
             android:textColor="@color/colorOnPrimary"
-            android:textSize="15.5sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             tools:text="C" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/button_scale"
             android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="10dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_gold_pill"
             android:clickable="true"
@@ -296,20 +296,20 @@
             android:focusable="true"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:textColor="@color/colorOnPrimary"
-            android:textSize="14.5sp"
+            android:textSize="13.5sp"
             android:textStyle="bold"
             tools:text="自然大调" />
 
         <ImageButton
             android:id="@+id/button_more"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_dock_keycap"
             android:contentDescription="@string/cd_more_options"
-            android:padding="9dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/icon_more"
             app:tint="@color/dockIconTint" />

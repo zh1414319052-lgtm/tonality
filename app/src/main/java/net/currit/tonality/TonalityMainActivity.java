@@ -1,11 +1,13 @@
 package net.currit.tonality;
 
 import android.animation.ValueAnimator;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,6 +25,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
@@ -33,6 +36,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.button.MaterialButton;
+
+import net.currit.tonality.updates.HaokeUpdateModels;
+import net.currit.tonality.updates.HaokeUpdateRuntime;
+import net.currit.tonality.updates.UpdateAvailableDialog;
 
 import java.util.List;
 
@@ -65,6 +72,8 @@ public class TonalityMainActivity extends BaseActivity {
 
     private MidiInputManager midiInputManager;
     private MelodyRecorder melodyRecorder;
+    private HaokeUpdateRuntime updateRuntime;
+    private AlertDialog activeUpdateDialog;
 
     private String activeChordGuideTitle;
     private int selectedDiatonicIndex = -1;
@@ -139,6 +148,7 @@ public class TonalityMainActivity extends BaseActivity {
 
         setupMelodyRecorder();
         setupMidiInput();
+        setupUpdateRuntime();
 
         sizingButton.setOnClickListener(v -> dialogs.showAdjustKeyboardSheet(this, piano));
         octaveDownButton.setOnClickListener(v -> piano.octaveLeft(v));
@@ -295,6 +305,56 @@ public class TonalityMainActivity extends BaseActivity {
             }
         });
         midiInputManager.start();
+    }
+
+    private void setupUpdateRuntime() {
+        updateRuntime = new HaokeUpdateRuntime(this, new HaokeUpdateRuntime.UiCallbacks() {
+            @Override
+            public boolean canPresentOfferNow() {
+                return !isFinishing()
+                        && !isDestroyed()
+                        && !quizManager.isActive()
+                        && !dialogs.hasActiveDialog()
+                        && (piano == null || !piano.isScalePreviewRunning())
+                        && (melodyRecorder == null || (!melodyRecorder.isRecording() && !melodyRecorder.isPlaying()))
+                        && (activeUpdateDialog == null || !activeUpdateDialog.isShowing());
+            }
+
+            @Override
+            public void showUpdateOffer(HaokeUpdateModels.Release release, HaokeUpdateRuntime runtime) {
+                if (!canPresentOfferNow()) return;
+                activeUpdateDialog = UpdateAvailableDialog.show(TonalityMainActivity.this, release, runtime);
+            }
+
+            @Override
+            public void showManualStatus(HaokeUpdateModels.ResultKind kind, String errorCode) {
+                // Automatic foreground checks remain silent on no-update / transient errors.
+            }
+
+            @Override
+            public void openExternalUrl(String url) {
+                if (url == null || url.trim().isEmpty()) return;
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(TonalityMainActivity.this, R.string.about_open_browser_error, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private void dismissUpdateDialogSafely() {
+        if (activeUpdateDialog != null) {
+            try {
+                if (activeUpdateDialog.isShowing()) {
+                    activeUpdateDialog.dismiss();
+                }
+            } catch (Exception ignored) {
+            }
+            activeUpdateDialog = null;
+        }
     }
 
     private void syncAllUi() {
@@ -500,8 +560,8 @@ public class TonalityMainActivity extends BaseActivity {
         cap.setClickable(true);
         cap.setFocusable(true);
         cap.setBackgroundResource(active ? R.drawable.bg_chord_keycap_active : R.drawable.bg_chord_keycap);
-        cap.setMinimumWidth((int) (36 * density));
-        int hPad = (int) (6 * density);
+        cap.setMinimumWidth((int) (33 * density));
+        int hPad = (int) (5 * density);
         cap.setPadding(hPad, (int) (3 * density), hPad, (int) (3 * density));
 
         TextView tvRoman = new TextView(this);
@@ -531,8 +591,8 @@ public class TonalityMainActivity extends BaseActivity {
         cap.addView(tvSym);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (38 * density));
-        lp.setMarginEnd((int) (5.5f * density));
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (36 * density));
+        lp.setMarginEnd((int) (4.5f * density));
         cap.setLayoutParams(lp);
         attachPressSpring(cap);
         return cap;
@@ -561,8 +621,8 @@ public class TonalityMainActivity extends BaseActivity {
         }
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (38 * density));
-        lp.setMarginEnd((int) (6 * density));
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (36 * density));
+        lp.setMarginEnd((int) (5.5f * density));
         btn.setLayoutParams(lp);
         attachPressSpring(btn);
         return btn;
@@ -841,11 +901,21 @@ public class TonalityMainActivity extends BaseActivity {
         super.onResume();
         PianoEngine.onActivityResume();
         rebuildPracticeStrip();
+        if (updateRuntime != null) {
+            boolean canPrompt = !quizManager.isActive()
+                    && !dialogs.hasActiveDialog()
+                    && (melodyRecorder == null || (!melodyRecorder.isRecording() && !melodyRecorder.isPlaying()));
+            updateRuntime.updateLifecycle(true, canPrompt);
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        if (updateRuntime != null) {
+            updateRuntime.updateLifecycle(false, false);
+        }
+        dismissUpdateDialogSafely();
         uiHandler.removeCallbacks(quizNextRunnable);
         if (melodyRecorder != null) {
             melodyRecorder.stopPlayback();
@@ -862,6 +932,11 @@ public class TonalityMainActivity extends BaseActivity {
     protected void onDestroy() {
         uiHandler.removeCallbacksAndMessages(null);
         PianoEngine.setOnMetronomeBeatListener(null);
+        dismissUpdateDialogSafely();
+        if (updateRuntime != null) {
+            updateRuntime.dispose();
+            updateRuntime = null;
+        }
         if (midiInputManager != null) {
             midiInputManager.stop();
         }

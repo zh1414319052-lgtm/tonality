@@ -58,6 +58,10 @@ public final class TonalityDialogs {
     private Dialog activeDialog;
     private View[] activeMetroDots;
 
+    public boolean hasActiveDialog() {
+        return activeDialog != null && activeDialog.isShowing();
+    }
+
     public void dismissActive() {
         activeMetroDots = null;
         if (activeDialog != null) {
@@ -736,10 +740,10 @@ public final class TonalityDialogs {
                     boolean sel = Math.abs(recorder.getPlaybackSpeed() - spVal) < 0.01f;
                     MaterialButton btn = createChoicePillButton(activity, speedLabels[i], sel, 12);
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT, (int) (34 * density));
+                            0, (int) (36 * density), 1f);
                     if (i > 0) lp.setMarginStart((int) (6 * density));
-                    btn.setMinWidth((int) (54 * density));
-                    btn.setPadding((int) (10 * density), 0, (int) (10 * density), 0);
+                    btn.setMinWidth(0);
+                    btn.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
                     btn.setLayoutParams(lp);
                     btn.setOnClickListener(v -> {
                         recorder.setPlaybackSpeed(spVal);
