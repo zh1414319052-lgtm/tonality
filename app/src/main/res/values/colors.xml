@@ -1,32 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <color name="colorPrimary">#377A23</color>
-    <color name="colorPrimaryDark">#115B00</color>
-    <color name="colorAccent">#8b0000</color>
+<resources>
+    <!-- Brand & Chrome (Light Studio / Classic) -->
+    <color name="colorPrimary">#1F6B2A</color>
+    <color name="colorPrimaryDark">#144A1C</color>
+    <color name="colorPrimaryContainer">#E3F3E6</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorOnPrimaryContainer">#0F3B16</color>
+    <color name="colorAccent">#B54708</color>
 
-    <color name="lightgrey">#eeeeee</color>
+    <color name="surfaceBackground">#F6F7F4</color>
+    <color name="surfaceCard">#FFFFFF</color>
+    <color name="surfaceElevated">#EDF1EB</color>
+    <color name="surfaceStroke">#D7DFD4</color>
+    <color name="textPrimary">#161D18</color>
+    <color name="textSecondary">#526055</color>
+    <color name="hudBackground">#F0F4EE</color>
+    <color name="hudBadgeBg">#DFECE1</color>
+    <color name="hudBadgeText">#144A1C</color>
+    <color name="hudChordBg">#FEF3C7</color>
+    <color name="hudChordText">#92400E</color>
 
-    <color name="white">#ffffff</color>
-
+    <color name="lightgrey">#EEEEEE</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#16181A</color>
     <color name="black_overlay">#66000000</color>
 
-    <!-- colorful theme -->
-    <color name="whiteKey">#ffffff</color>
-    <color name="blackKey">#181818</color>
-    <color name="whiteScale">#FFE488</color>
-    <color name="blackScale">#8B6200</color>
-    <color name="whiteScaleRoot">#D1A148</color>
-    <color name="blackScaleRoot">#D1A148</color>
-    <color name="intervalWhiteLabel">#8b0000</color>
-    <color name="intervalBlackLabel">#ffffff</color>
+    <!-- Studio Light Piano Palette -->
+    <color name="pianoBedBg">#D7DDD5</color>
+    <color name="studioWhiteKey">#FCFBF7</color>
+    <color name="studioWhiteKeyEdge">#E6E2D8</color>
+    <color name="studioWhiteKeyBorder">#B9C1B7</color>
+    <color name="studioWhiteKeyPressed">#D9E6DB</color>
+    <color name="studioWhiteScale">#FDE8A6</color>
+    <color name="studioWhiteScaleEdge">#EAC868</color>
+    <color name="studioWhiteRoot">#D99B26</color>
+    <color name="studioWhiteRootEdge">#B57C14</color>
+    <color name="studioBlackKey">#1D2124</color>
+    <color name="studioBlackKeyBevel">#353B40</color>
+    <color name="studioBlackKeyPressed">#465B4C</color>
+    <color name="studioBlackScale">#8E6108</color>
+    <color name="studioBlackRoot">#D99B26</color>
+    <color name="studioNoteText">#1B241E</color>
+    <color name="studioRootNoteText">#1A1200</color>
+    <color name="studioIntervalWhite">#9A2C1B</color>
+    <color name="studioIntervalBlack">#FFF7E6</color>
+    <color name="studioIntervalBlackRoot">#1A1200</color>
+    <color name="studioDegreeBg">#1F6B2A</color>
+    <color name="studioDegreeText">#FFFFFF</color>
+    <color name="studioPreviewKey">#2E8B57</color>
+    <color name="studioOutOfRangeWhite">#E3E5E2</color>
+    <color name="studioOutOfRangeBlack">#565B5E</color>
 
-    <!-- yellow theme theme -->
-    <color name="yellowWhiteKey">#ffffff</color>
-    <color name="yellowBlackKey">#ffffff</color>
-    <color name="yellowWhiteScale">#FFE488</color>
-    <color name="yellowBlackScale">#FFE488</color>
-    <color name="yellowWhiteScaleRoot">#D1A148</color>
-    <color name="yellowBlackScaleRoot">#D1A148</color>
-    <color name="yellowIntervalWhiteLabel">#8b0000</color>
-    <color name="yellowIntervalBlackLabel">#181818</color>
+    <!-- Concert Dark Piano Palette -->
+    <color name="darkBedBg">#0B0E11</color>
+    <color name="darkWhiteKey">#ECEEE9</color>
+    <color name="darkWhiteKeyEdge">#CFD4CD</color>
+    <color name="darkWhiteKeyBorder">#30383D</color>
+    <color name="darkWhiteKeyPressed">#B7D6BE</color>
+    <color name="darkWhiteScale">#F5D77F</color>
+    <color name="darkWhiteScaleEdge">#D3AE49</color>
+    <color name="darkWhiteRoot">#E0A024</color>
+    <color name="darkWhiteRootEdge">#B87E11</color>
+    <color name="darkBlackKey">#14181C</color>
+    <color name="darkBlackKeyBevel">#2B333B</color>
+    <color name="darkBlackKeyPressed">#3D6B4B</color>
+    <color name="darkBlackScale">#96670C</color>
+    <color name="darkBlackRoot">#E5A92E</color>
+    <color name="darkNoteText">#151C17</color>
+    <color name="darkIntervalWhite">#8F1F14</color>
+    <color name="darkIntervalBlack">#FFF8E7</color>
+    <color name="darkPreviewKey">#34A867</color>
+    <color name="darkOutOfRangeWhite">#484E52</color>
+    <color name="darkOutOfRangeBlack">#252A2E</color>
+
+    <!-- Classic Tonality Palette (preserved heritage colors) -->
+    <color name="classicWhiteKey">#FFFFFF</color>
+    <color name="classicBlackKey">#181818</color>
+    <color name="classicWhiteScale">#FFE488</color>
+    <color name="classicBlackScale">#8B6200</color>
+    <color name="classicWhiteScaleRoot">#D1A148</color>
+    <color name="classicBlackScaleRoot">#D1A148</color>
+    <color name="classicIntervalWhite">#8B0000</color>
+    <color name="classicIntervalBlack">#FFFFFF</color>
+
+    <!-- Minimal High-Contrast Palette -->
+    <color name="minimalWhiteKey">#FFFFFF</color>
+    <color name="minimalBlackKey">#22252A</color>
+    <color name="minimalWhiteScale">#D8EFE0</color>
+    <color name="minimalBlackScale">#2E7D4F</color>
+    <color name="minimalWhiteRoot">#1F6B2A</color>
+    <color name="minimalBlackRoot">#49A86A</color>
+    <color name="minimalRootText">#FFFFFF</color>
+    <color name="minimalIntervalWhite">#1F6B2A</color>
+    <color name="minimalIntervalBlack">#FFFFFF</color>
 </resources>

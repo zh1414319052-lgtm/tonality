@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tonality</string>
+    <string name="about_title">About</string>
+
+    <!-- Selector Titles -->
+    <string name="title_root_note">Select Root Note</string>
+    <string name="title_scale_name">Select Scale</string>
+    <string name="title_adjust_keyboard">Adjust Keyboard</string>
+    <string name="title_display_settings">Display &amp; Sound</string>
+    <string name="title_theme_select">Color Theme</string>
+    <string name="title_concert_a">A4 Reference Pitch</string>
+
+    <!-- Main HUD & Toolbar -->
+    <string name="hud_tap_to_play">Tap keys to play · Multi-touch detects chords</string>
+    <string name="hud_range_format">%1$s – %2$s</string>
+    <string name="hud_note_detail_format">%1$s · %2$s · %3$s Hz</string>
+    <string name="hud_chord_format">Chord: %1$s (%2$s)</string>
+    <string name="hud_notes_format">Notes: %1$s</string>
+    <string name="hud_scale_notes_format">%1$s %2$s · %3$s</string>
+    <string name="hud_no_scale_hint">Free Play · Select a scale below</string>
+    <string name="hud_out_of_range">Out of playable piano range (C1–C8)</string>
+
+    <!-- Quick Actions & Content Descriptions -->
+    <string name="action_play_scale">Play Scale</string>
+    <string name="action_stop_scale">Stop</string>
+    <string name="action_sustain">Sustain</string>
+    <string name="action_sustain_on">Sustain On</string>
+    <string name="action_sustain_off">Damp</string>
+    <string name="action_switch_to_list">List View</string>
+    <string name="action_switch_to_circle">Circle of Fifths</string>
+    <string name="action_close">Done</string>
+    <string name="cd_adjust_keyboard">Adjust keyboard layout</string>
+    <string name="cd_octave_down">Shift down one octave</string>
+    <string name="cd_octave_up">Shift up one octave</string>
+    <string name="cd_step_down">Shift down one white key</string>
+    <string name="cd_step_up">Shift up one white key</string>
+    <string name="cd_remove_row">Remove keyboard row</string>
+    <string name="cd_add_row">Add keyboard row</string>
+    <string name="cd_remove_key">Fewer keys per row</string>
+    <string name="cd_add_key">More keys per row</string>
+    <string name="cd_more_options">Display and sound options</string>
+    <string name="cd_select_root">Select root note</string>
+    <string name="cd_select_scale">Select scale</string>
+
+    <!-- Adjust Keyboard Sheet -->
+    <string name="adjust_rows_label">Stacked Rows</string>
+    <string name="adjust_keys_label">White Keys / Row</string>
+    <string name="adjust_range_label">Pitch Range</string>
+    <string name="adjust_row_order_label">Lower notes on top</string>
+    <string name="adjust_orientation_hint">Saved separately for portrait and landscape</string>
+    <string name="adjust_rows_value">%1$d</string>
+    <string name="adjust_keys_value">%1$d</string>
+    <string name="reset_keyboard">Reset</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Circle of Fifths -->
+    <string name="circle_legend_outer">Outer ring: Major</string>
+    <string name="circle_legend_inner">Inner ring: Relative Minor</string>
+
+    <!-- Piano Preferences & Menu -->
+    <string name="piano_labelnotes">Label note names</string>
+    <string name="piano_labelc">Label C keys only</string>
+    <string name="piano_labelintervals">Label intervals</string>
+    <string name="piano_label_degrees">Label scale degrees (1–7)</string>
+    <string name="piano_row_direction">Lower notes on top</string>
+    <string name="piano_sustain_pedal">Natural piano sustain</string>
+    <string name="piano_continuous_tone">Continuous synth tone (hold)</string>
+    <string name="piano_theme_less">Use less colors</string>
+    <string name="piano_circleoffifths">Circle of Fifths note selector</string>
+    <string name="menu_section_labels">Key Labels</string>
+    <string name="menu_section_sound">Sound &amp; Layout</string>
+    <string name="menu_section_appearance">Appearance</string>
+    <string name="menu_theme_format">Theme: %1$s</string>
+    <string name="menu_concert_a_format">A4 Pitch: %1$d Hz</string>
+
+    <!-- Themes -->
+    <string name="theme_studio_light">Studio Light</string>
+    <string name="theme_concert_dark">Concert Dark</string>
+    <string name="theme_classic">Classic Gold</string>
+    <string name="theme_minimal">Minimal High-Contrast</string>
+
+    <!-- Scale Categories -->
+    <string name="scale_group_basic">Core Scales</string>
+    <string name="scale_group_pentatonic_blues">Pentatonic &amp; Blues</string>
+    <string name="scale_group_modes">Church Modes (Greek)</string>
+    <string name="scale_group_jazz_world">Jazz, Symmetric &amp; World</string>
+
+    <!-- Scale Names (indices 0..13 match upstream preferences) -->
+    <string name="scale_none">No Scale</string>
+    <string name="scale_natural_major">Natural Major</string>
+    <string name="scale_natural_minor">Natural Minor</string>
+    <string name="scale_harmonic_minor">Harmonic Minor</string>
+    <string name="scale_melodic_minor">Melodic Minor</string>
+    <string name="scale_pentatonic_major">Pentatonic Major</string>
+    <string name="scale_pentatonic_minor">Pentatonic Minor</string>
+
+    <!-- Greek / Church Modes -->
+    <string name="scale_ionian">Greek: Ionian</string>
+    <string name="scale_dorian">Greek: Dorian</string>
+    <string name="scale_phrygian">Greek: Phrygian</string>
+    <string name="scale_lydian">Greek: Lydian</string>
+    <string name="scale_mixolydian">Greek: Mixolydian</string>
+    <string name="scale_aeolian">Greek: Aeolian</string>
+    <string name="scale_locrian">Greek: Locrian</string>
+
+    <!-- Additional Practical Scales (indices 14..19) -->
+    <string name="scale_blues_major">Major Blues</string>
+    <string name="scale_blues_minor">Minor Blues</string>
+    <string name="scale_whole_tone">Whole Tone</string>
+    <string name="scale_diminished_hw">Diminished (Half-Whole)</string>
+    <string name="scale_chromatic">Chromatic (12-Tone)</string>
+    <string name="scale_hirajoshi">Japanese: Hirajoshi</string>
+
+    <!-- Chord Quality Names -->
+    <string name="chord_major">Major</string>
+    <string name="chord_minor">Minor</string>
+    <string name="chord_dim">dim</string>
+    <string name="chord_aug">aug</string>
+    <string name="chord_sus2">sus2</string>
+    <string name="chord_sus4">sus4</string>
+    <string name="chord_5">5</string>
+    <string name="chord_maj7">maj7</string>
+    <string name="chord_min7">m7</string>
+    <string name="chord_dom7">7</string>
+    <string name="chord_m7b5">m7♭5</string>
+    <string name="chord_dim7">dim7</string>
+    <string name="chord_mmaj7">m(maj7)</string>
+    <string name="chord_6">6</string>
+    <string name="chord_m6">m6</string>
+    <string name="chord_add9">add9</string>
+    <string name="chord_madd9">m(add9)</string>
+    <string name="chord_9">9</string>
+    <string name="chord_maj9">maj9</string>
+    <string name="chord_m9">m9</string>
+
+    <!-- About Screen -->
+    <string name="about_version_format">Version %1$s</string>
+    <string name="about_community_badge">Community-enhanced build based on sluedecke/tonality</string>
+    <string name="about_description">Tonality is a free, offline, open-source piano keyboard designed to help you visualize scales, intervals, scale degrees, and chords on Android.</string>
+    <string name="about_section_haoke">Community Portal</string>
+    <string name="about_haoke_title">Haoke Tools</string>
+    <string name="about_haoke_subtitle">https://haoke.org</string>
+    <string name="about_section_upstream">Upstream Project &amp; License</string>
+    <string name="about_upstream_body">Original project: Tonality by Sascha Lüdecke (sascha@currit.net).\nLicense: GNU General Public License v3.0 or later (GPL-3.0-or-later).\n\nAudio &amp; Components:\n• PianoView architecture adapted from Semitone by Andy Tockman (GPL-3.0-or-later)\n• Piano samples by the University of Iowa Musical Instrument Samples project\n• Pure-Android AudioTrack + MediaCodec low-latency PCM audio mixer\n• Material Design icons (Apache-2.0)</string>
+    <string name="about_open_upstream">View Upstream Repository (GitHub)</string>
+    <string name="about_open_semitone">Visit Semitone Project</string>
+    <string name="about_open_browser_error">No browser app found to open this link.</string>
+</resources>

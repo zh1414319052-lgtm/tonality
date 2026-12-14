@@ -1,81 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surfaceBackground"
+    android:orientation="vertical"
+    tools:context=".TonalityMainActivity">
 
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <data>
-
-        <variable
-            name="piano"
-            type="net.currit.tonality.TonalityPianoView" />
-    </data>
-
+    <!-- Compact Single-Line Landscape HUD -->
     <LinearLayout
+        android:id="@+id/hud_bar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/white"
-        android:orientation="vertical"
-        tools:context=".TonalityMainActivity">
+        android:layout_height="wrap_content"
+        android:background="@color/hudBackground"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp">
 
-
-        <net.currit.tonality.TonalityPianoView
-            android:id="@+id/piano"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/hud_primary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="4dp">
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/textPrimary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="C Natural Major · C D E F G A B" />
 
-            <ImageButton
-                android:id="@+id/button_sizing"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/colorPrimary"
-                android:src="@drawable/icon_sizing" />
+        <TextView
+            android:id="@+id/hud_secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/textSecondary"
+            android:textSize="12sp"
+            tools:text="C3 – E4" />
 
-            <ImageButton
-                android:id="@+id/keys_octave_down"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/colorPrimary"
-                android:onClick="@{piano::octaveLeft}"
-                android:src="@drawable/icon_backward" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_sustain"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/action_sustain_on"
+            android:textAllCaps="false"
+            android:textColor="@color/colorOnPrimaryContainer"
+            android:textSize="12sp"
+            app:backgroundTint="@color/colorPrimaryContainer"
+            app:cornerRadius="8dp"
+            app:strokeColor="@color/surfaceStroke"
+            app:strokeWidth="1dp" />
 
-            <ImageButton
-                android:id="@+id/keys_octave_up"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/colorPrimary"
-                android:onClick="@{piano::octaveRight}"
-                android:src="@drawable/icon_forward" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-
-            <fragment
-                android:id="@+id/piano_control_scale"
-                android:name="net.currit.tonality.PianoControlScale"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-
-            <ImageButton
-                android:id="@+id/button_more"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/white"
-                android:src="@drawable/icon_more" />
-        </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_play_scale"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/action_play_scale"
+            android:textAllCaps="false"
+            android:textColor="@color/colorOnPrimary"
+            android:textSize="12sp"
+            app:backgroundTint="@color/colorPrimary"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_play_arrow"
+            app:iconGravity="textStart"
+            app:iconPadding="4dp"
+            app:iconSize="15dp"
+            app:iconTint="@color/colorOnPrimary" />
     </LinearLayout>
-</layout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/surfaceStroke" />
+
+    <!-- Playable Piano Canvas -->
+    <net.currit.tonality.TonalityPianoView
+        android:id="@+id/piano"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/surfaceStroke" />
+
+    <!-- Compact Landscape Control Dock -->
+    <LinearLayout
+        android:id="@+id/control_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surfaceCard"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp">
+
+        <ImageButton
+            android:id="@+id/button_sizing"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_adjust_keyboard"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icon_sizing"
+            app:tint="@color/textPrimary" />
+
+        <ImageButton
+            android:id="@+id/keys_octave_down"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_octave_down"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icon_backward"
+            app:tint="@color/textPrimary" />
+
+        <ImageButton
+            android:id="@+id/keys_octave_up"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_octave_up"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icon_forward"
+            app:tint="@color/textPrimary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_root_note"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/cd_select_root"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="64dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textAllCaps="false"
+            android:textColor="@color/colorOnPrimaryContainer"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/colorPrimaryContainer"
+            app:cornerRadius="10dp"
+            app:elevation="0dp"
+            tools:text="C" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_scale"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/cd_select_scale"
+            android:ellipsize="end"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textAllCaps="false"
+            android:textColor="@color/colorOnPrimary"
+            android:textSize="14sp"
+            app:backgroundTint="@color/colorPrimary"
+            app:cornerRadius="10dp"
+            app:elevation="0dp"
+            tools:text="Natural Major" />
+
+        <ImageButton
+            android:id="@+id/button_more"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_more_options"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icon_more"
+            app:tint="@color/textPrimary" />
+    </LinearLayout>
+</LinearLayout>

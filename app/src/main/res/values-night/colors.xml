@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand & Chrome (Concert Dark) -->
+    <color name="colorPrimary">#3DA35D</color>
+    <color name="colorPrimaryDark">#1E5B31</color>
+    <color name="colorPrimaryContainer">#1C3323</color>
+    <color name="colorOnPrimary">#071A0D</color>
+    <color name="colorOnPrimaryContainer">#B8EBC5</color>
+    <color name="colorAccent">#F59E0B</color>
+
+    <color name="surfaceBackground">#111518</color>
+    <color name="surfaceCard">#1A2024</color>
+    <color name="surfaceElevated">#232B30</color>
+    <color name="surfaceStroke">#2E383F</color>
+    <color name="textPrimary">#F1F5F2</color>
+    <color name="textSecondary">#9EAFA4</color>
+    <color name="hudBackground">#161C20</color>
+    <color name="hudBadgeBg">#1E3526</color>
+    <color name="hudBadgeText">#A6E8B8</color>
+    <color name="hudChordBg">#3B2B10</color>
+    <color name="hudChordText">#FCD34D</color>
+
+    <color name="pianoBedBg">#0B0E11</color>
+</resources>

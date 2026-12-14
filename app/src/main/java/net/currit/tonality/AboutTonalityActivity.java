@@ -1,38 +1,66 @@
 package net.currit.tonality;
 
-import androidx.appcompat.app.AppCompatActivity;
-
-import android.graphics.Color;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.view.WindowManager;
-import android.webkit.WebView;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
 
-public class AboutTonalityActivity extends AppCompatActivity {
+import androidx.appcompat.app.ActionBar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
-    @Override protected void onCreate(Bundle state) {
-        super.onCreate(state);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+public class AboutTonalityActivity extends BaseActivity {
+
+    private static final String URL_HAOKE = "https://haoke.org";
+    private static final String URL_UPSTREAM = "https://github.com/sluedecke/tonality";
+    private static final String URL_SEMITONE = "https://tck.mn/semitone/";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about_tonality);
 
-        String title = getString(R.string.app_name);
-        title += " " + BuildConfig.VERSION_NAME;
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setTitle(R.string.about_title);
+        } else {
+            setTitle(R.string.about_title);
+        }
 
-        setTitle(title);
+        View scrollView = findViewById(R.id.about_scroll);
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(insets.left, 0, insets.right, insets.bottom);
+            return windowInsets;
+        });
 
-        WebView wv = (WebView) findViewById(R.id.about_tonality);
-        wv.loadUrl("file:///android_asset/" + getResources().getString(R.string.about_tonality_file));
-        wv.setBackgroundColor(Color.TRANSPARENT);
+        TextView versionTv = findViewById(R.id.about_version);
+        versionTv.setText(getString(R.string.about_version_format, BuildConfig.VERSION_NAME));
 
-        // Hide UI
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); // hide notification bar
+        findViewById(R.id.card_haoke_tools).setOnClickListener(v -> openExternalBrowser(URL_HAOKE));
+        findViewById(R.id.button_open_upstream).setOnClickListener(v -> openExternalBrowser(URL_UPSTREAM));
+        findViewById(R.id.button_open_semitone).setOnClickListener(v -> openExternalBrowser(URL_SEMITONE));
     }
 
-    @Override public void onBackPressed() {
+    private void openExternalBrowser(String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.about_open_browser_error, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
         finish();
-    }
-
-    @Override public boolean onSupportNavigateUp() {
-        onBackPressed();
         return true;
     }
 }

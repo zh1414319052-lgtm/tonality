@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surfaceCard"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="20dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/title_adjust_keyboard"
+            android:textColor="@color/textPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/adjust_range_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_primary_soft"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:textColor="@color/colorOnPrimaryContainer"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="14dp"
+        android:text="@string/adjust_orientation_hint"
+        android:textColor="@color/textSecondary"
+        android:textSize="12sp" />
+
+    <!-- Rows Stepper -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/adjust_rows_label"
+            android:textColor="@color/textPrimary"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/rows_remove"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_remove_row"
+            android:src="@drawable/icon_remove"
+            app:tint="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/text_rows_count"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/textPrimary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/rows_add"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_add_row"
+            android:src="@drawable/icon_add"
+            app:tint="@color/textPrimary" />
+    </LinearLayout>
+
+    <!-- Keys per Row Stepper -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/adjust_keys_label"
+            android:textColor="@color/textPrimary"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/keys_remove"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_remove_key"
+            android:src="@drawable/icon_remove"
+            app:tint="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/text_keys_count"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/textPrimary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/keys_add"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_add_key"
+            android:src="@drawable/icon_add"
+            app:tint="@color/textPrimary" />
+    </LinearLayout>
+
+    <!-- Pitch Shift Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/adjust_range_label"
+            android:textColor="@color/textPrimary"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/sheet_octave_down"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_octave_down"
+            android:src="@drawable/icon_backward"
+            app:tint="@color/textPrimary" />
+
+        <ImageButton
+            android:id="@+id/sheet_step_down"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_step_down"
+            android:src="@drawable/arrow_left"
+            app:tint="@color/textPrimary" />
+
+        <ImageButton
+            android:id="@+id/sheet_step_up"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_step_up"
+            android:src="@drawable/arrow_right"
+            app:tint="@color/textPrimary" />
+
+        <ImageButton
+            android:id="@+id/sheet_octave_up"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_pill_surface"
+            android:contentDescription="@string/cd_octave_up"
+            android:src="@drawable/icon_forward"
+            app:tint="@color/textPrimary" />
+    </LinearLayout>
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switch_rows_top_down"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="48dp"
+        android:text="@string/adjust_row_order_label"
+        android:textColor="@color/textPrimary"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_reset"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:text="@string/reset_keyboard"
+            android:textAllCaps="false"
+            android:textColor="@color/textPrimary"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/surfaceStroke" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_done"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="96dp"
+            android:text="@string/action_close"
+            android:textAllCaps="false"
+            android:textColor="@color/colorOnPrimary"
+            app:backgroundTint="@color/colorPrimary"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+</LinearLayout>
