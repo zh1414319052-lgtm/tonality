@@ -19,6 +19,13 @@
     <color name="hudBadgeText">#A6E8B8</color>
     <color name="hudChordBg">#3B2B10</color>
     <color name="hudChordText">#FCD34D</color>
+    <color name="chordGuideAccent">#22D3EE</color>
+    <color name="chordGuideFill">#164E63</color>
+    <color name="quizCorrect">#22C55E</color>
+    <color name="quizWrong">#EF4444</color>
+    <color name="recordActive">#F87171</color>
+    <color name="lockedKeyWhite">#353B40</color>
+    <color name="lockedKeyBlack">#1F2428</color>
 
     <color name="pianoBedBg">#0B0E11</color>
 </resources>

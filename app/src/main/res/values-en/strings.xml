@@ -10,6 +10,13 @@
     <string name="title_display_settings">Display &amp; Sound</string>
     <string name="title_theme_select">Color Theme</string>
     <string name="title_concert_a">A4 Reference Pitch</string>
+    <string name="title_timbre_select">Sound Timbre</string>
+    <string name="title_solfege_select">Solfège Labels (Do Re Mi)</string>
+    <string name="title_scale_lock_select">Scale Lock Mode</string>
+    <string name="title_chord_dictionary">Chord Dictionary</string>
+    <string name="title_metronome">Metronome</string>
+    <string name="title_quiz_select">Ear &amp; Key Practice</string>
+    <string name="title_recorder">Melody Sketch Recorder</string>
 
     <!-- Main HUD & Toolbar -->
     <string name="hud_tap_to_play">Tap keys to play · Multi-touch detects chords</string>
@@ -20,16 +27,30 @@
     <string name="hud_scale_notes_format">%1$s %2$s · %3$s</string>
     <string name="hud_no_scale_hint">Free Play · Select a scale below</string>
     <string name="hud_out_of_range">Out of playable piano range (C1–C8)</string>
+    <string name="hud_chord_guide_format">Chord Guide: %1$s (%2$s) · %3$s</string>
 
-    <!-- Quick Actions & Content Descriptions -->
-    <string name="action_play_scale">Play Scale</string>
+    <!-- Quick Actions & Practice Strip -->
+    <string name="action_play_scale">Play</string>
     <string name="action_stop_scale">Stop</string>
     <string name="action_sustain">Sustain</string>
-    <string name="action_sustain_on">Sustain On</string>
+    <string name="action_sustain_on">Sustain</string>
     <string name="action_sustain_off">Damp</string>
     <string name="action_switch_to_list">List View</string>
     <string name="action_switch_to_circle">Circle of Fifths</string>
     <string name="action_close">Done</string>
+    <string name="chip_chords">Chords</string>
+    <string name="chip_metronome">Metronome</string>
+    <string name="chip_metronome_bpm">♩ %1$d</string>
+    <string name="chip_quiz">Quiz</string>
+    <string name="chip_recorder">Record</string>
+    <string name="chip_recording_live">● REC (%1$d)</string>
+    <string name="chip_playing_live">▶ Playing</string>
+    <string name="chip_scale_lock_off">Lock: Off</string>
+    <string name="chip_scale_lock_mute">Locked</string>
+    <string name="chip_scale_lock_only">Scale Keys</string>
+    <string name="chip_clear_chord">Clear Guide</string>
+
+    <!-- Content Descriptions -->
     <string name="cd_adjust_keyboard">Adjust keyboard layout</string>
     <string name="cd_octave_down">Shift down one octave</string>
     <string name="cd_octave_up">Shift up one octave</string>
@@ -59,21 +80,113 @@
     <string name="circle_legend_outer">Outer ring: Major</string>
     <string name="circle_legend_inner">Inner ring: Relative Minor</string>
 
-    <!-- Piano Preferences & Menu -->
+    <!-- Chord Dictionary Sheet -->
+    <string name="chord_dict_root">Root Note</string>
+    <string name="chord_dict_quality">Chord Type</string>
+    <string name="chord_dict_inversion">Inversion</string>
+    <string name="chord_inv_root">Root</string>
+    <string name="chord_inv_1st">1st Inv</string>
+    <string name="chord_inv_2nd">2nd Inv</string>
+    <string name="chord_inv_3rd">3rd Inv</string>
+    <string name="chord_play_block">Block Chord</string>
+    <string name="chord_play_arp">Arpeggio</string>
+    <string name="chord_highlight_play">Highlight &amp; Play</string>
+    <string name="chord_clear">Clear</string>
+
+    <!-- Metronome Sheet -->
+    <string name="metro_bpm_format">%1$d BPM</string>
+    <string name="metro_time_sig">Time Signature</string>
+    <string name="metro_tap_tempo">Tap Tempo</string>
+    <string name="metro_start">Start</string>
+    <string name="metro_stop">Stop</string>
+
+    <!-- Quiz Mode & Bar -->
+    <string name="quiz_mode_find_key">Find Key on Piano</string>
+    <string name="quiz_mode_find_key_desc">See a note name and tap the matching piano key</string>
+    <string name="quiz_mode_ear_interval">Ear Training: Intervals</string>
+    <string name="quiz_mode_ear_interval_desc">Listen to two notes and identify the interval</string>
+    <string name="quiz_mode_ear_chord">Ear Training: Chords</string>
+    <string name="quiz_mode_ear_chord_desc">Listen to a chord and identify its quality</string>
+    <string name="quiz_prompt_find_key">Find Key: %1$s</string>
+    <string name="quiz_prompt_ear_interval">Identify the interval</string>
+    <string name="quiz_prompt_ear_chord">Identify the chord quality</string>
+    <string name="quiz_replay">Replay</string>
+    <string name="quiz_exit">Exit</string>
+    <string name="quiz_score_format">%1$d/%2$d · Streak %3$d</string>
+    <string name="quiz_feedback_correct">Correct! (%1$s)</string>
+    <string name="quiz_feedback_wrong">Answer: %1$s</string>
+
+    <!-- Interval Full Names (for Quiz choices) -->
+    <string name="iv_name_P1">Unison</string>
+    <string name="iv_name_m2">Minor 2nd</string>
+    <string name="iv_name_M2">Major 2nd</string>
+    <string name="iv_name_m3">Minor 3rd</string>
+    <string name="iv_name_M3">Major 3rd</string>
+    <string name="iv_name_P4">Perfect 4th</string>
+    <string name="iv_name_Tri">Tritone</string>
+    <string name="iv_name_P5">Perfect 5th</string>
+    <string name="iv_name_m6">Minor 6th</string>
+    <string name="iv_name_M6">Major 6th</string>
+    <string name="iv_name_m7">Minor 7th</string>
+    <string name="iv_name_M7">Major 7th</string>
+
+    <!-- Melody Recorder Sheet -->
+    <string name="rec_start">Start Recording</string>
+    <string name="rec_stop_save">Stop &amp; Save</string>
+    <string name="rec_recording_hint">Recording MIDI notes… play on the piano (0 permissions)</string>
+    <string name="rec_speed_label">Follow-Along Speed</string>
+    <string name="rec_loop_label">Loop playback</string>
+    <string name="rec_saved_header">Saved Local Sketches</string>
+    <string name="rec_empty">No sketches yet. Tap Start Recording, play a melody, then replay in slow motion to practice.</string>
+    <string name="rec_take_prefix">Sketch</string>
+    <string name="rec_take_meta_format">%1$d notes · %2$.1fs</string>
+    <string name="rec_play">Play</string>
+    <string name="rec_stop">Stop</string>
+    <string name="rec_delete">Delete</string>
+    <string name="rec_saved_toast">Saved sketch (%1$d notes)</string>
+    <string name="rec_empty_toast">No notes were played during recording</string>
+
+    <!-- Piano Preferences & Settings -->
     <string name="piano_labelnotes">Label note names</string>
     <string name="piano_labelc">Label C keys only</string>
+    <string name="piano_label_black_notes">Label black key note names</string>
     <string name="piano_labelintervals">Label intervals</string>
     <string name="piano_label_degrees">Label scale degrees (1–7)</string>
     <string name="piano_row_direction">Lower notes on top</string>
     <string name="piano_sustain_pedal">Natural piano sustain</string>
     <string name="piano_continuous_tone">Continuous synth tone (hold)</string>
+    <string name="piano_velocity_sensitive">Touch velocity (top soft / bottom loud)</string>
+    <string name="piano_haptic_feedback">Subtle key haptic feedback</string>
+    <string name="piano_show_practice_strip">Show diatonic chords &amp; tools bar</string>
     <string name="piano_theme_less">Use less colors</string>
     <string name="piano_circleoffifths">Circle of Fifths note selector</string>
     <string name="menu_section_labels">Key Labels</string>
-    <string name="menu_section_sound">Sound &amp; Layout</string>
-    <string name="menu_section_appearance">Appearance</string>
+    <string name="menu_section_sound">Sound, Touch &amp; Layout</string>
+    <string name="menu_section_appearance">Appearance, Tuning &amp; MIDI</string>
     <string name="menu_theme_format">Theme: %1$s</string>
-    <string name="menu_concert_a_format">A4 Pitch: %1$d Hz</string>
+    <string name="menu_concert_a_format">A4: %1$d Hz</string>
+    <string name="menu_timbre_format">Timbre: %1$s</string>
+    <string name="menu_solfege_format">Solfège: %1$s</string>
+    <string name="menu_scale_lock_format">Scale Lock: %1$s</string>
+
+    <!-- Timbres, Solfege & Scale Lock options -->
+    <string name="timbre_grand_piano">Grand Piano</string>
+    <string name="timbre_electric_piano">Electric Piano</string>
+    <string name="timbre_warm_organ">Warm Organ</string>
+    <string name="timbre_pluck">Acoustic Pluck</string>
+
+    <string name="solfege_off">Off</string>
+    <string name="solfege_movable">Movable Do</string>
+    <string name="solfege_fixed">Fixed Do</string>
+
+    <string name="scale_lock_off">Off (Full Chromatic)</string>
+    <string name="scale_lock_mute">Lock Out-of-Scale Keys</string>
+    <string name="scale_lock_keys_only">Scale Keys Only</string>
+
+    <!-- MIDI Status -->
+    <string name="midi_status_connected">External MIDI connected: %1$s</string>
+    <string name="midi_status_ready">USB OTG / Bluetooth MIDI ready (no device connected)</string>
+    <string name="midi_status_unsupported">MIDI hardware input not supported on this device</string>
 
     <!-- Themes -->
     <string name="theme_studio_light">Studio Light</string>
@@ -138,12 +251,12 @@
     <!-- About Screen -->
     <string name="about_version_format">Version %1$s</string>
     <string name="about_community_badge">Community-enhanced build based on sluedecke/tonality</string>
-    <string name="about_description">Tonality is a free, offline, open-source piano keyboard designed to help you visualize scales, intervals, scale degrees, and chords on Android.</string>
+    <string name="about_description">Tonality is a free, offline, open-source piano keyboard designed to help you visualize scales, diatonic chords, intervals, solfège, scale degrees, ear training, metronome practice, MIDI input, and melody sketches on Android.</string>
     <string name="about_section_haoke">Community Portal</string>
     <string name="about_haoke_title">Haoke Tools</string>
     <string name="about_haoke_subtitle">https://haoke.org</string>
     <string name="about_section_upstream">Upstream Project &amp; License</string>
-    <string name="about_upstream_body">Original project: Tonality by Sascha Lüdecke (sascha@currit.net).\nLicense: GNU General Public License v3.0 or later (GPL-3.0-or-later).\n\nAudio &amp; Components:\n• PianoView architecture adapted from Semitone by Andy Tockman (GPL-3.0-or-later)\n• Piano samples by the University of Iowa Musical Instrument Samples project\n• Pure-Android AudioTrack + MediaCodec low-latency PCM audio mixer\n• Material Design icons (Apache-2.0)</string>
+    <string name="about_upstream_body">Original project: Tonality by Sascha Lüdecke (sascha@currit.net).\nLicense: GNU General Public License v3.0 or later (GPL-3.0-or-later).\n\nAudio &amp; Components:\n• PianoView architecture adapted from Semitone by Andy Tockman (GPL-3.0-or-later)\n• Piano samples by the University of Iowa Musical Instrument Samples project\n• Pure-Android AudioTrack + MediaCodec low-latency multi-timbre PCM engine &amp; metronome\n• Material Design icons (Apache-2.0)</string>
     <string name="about_open_upstream">View Upstream Repository (GitHub)</string>
     <string name="about_open_semitone">Visit Semitone Project</string>
     <string name="about_open_browser_error">No browser app found to open this link.</string>

@@ -13,10 +13,12 @@ import java.util.Locale;
 
 /**
  * Pure music-theory core for Tonality:
- * - Scale definitions & grouping (indices 0..13 match upstream preferences)
- * - Safe interval & scale degree calculation (zero negative modulo bugs)
+ * - 20 grouped scales (indices 0..13 match upstream preferences)
+ * - Safe interval, scale degree & movable/fixed-Do solfege labels
  * - Enharmonic note spelling per key
  * - Multi-touch real-time chord detection (including inversions / slash chords)
+ * - Reverse Chord Dictionary (16 chord qualities + inversions)
+ * - Automatic Diatonic Chord derivation with Roman numerals
  * - Scale preview MIDI sequence generator
  */
 public final class MusicTheory {
@@ -25,6 +27,10 @@ public final class MusicTheory {
     public static final int GROUP_PENTATONIC_BLUES = 1;
     public static final int GROUP_MODES = 2;
     public static final int GROUP_JAZZ_WORLD = 3;
+
+    public static final int SOLFEGE_OFF = 0;
+    public static final int SOLFEGE_MOVABLE_DO = 1;
+    public static final int SOLFEGE_FIXED_DO = 2;
 
     public static final String[] SHARP_NOTE_NAMES = {
             "C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"
@@ -41,6 +47,17 @@ public final class MusicTheory {
     public static final String[] INTERVAL_NAMES = {
             "P1", "m2", "M2", "m3", "M3", "P4", "Tri", "P5", "m6", "M6", "m7", "M7"
     };
+
+    private static final String[] SOLFEGE_SHARP = {
+            "Do", "Di", "Re", "Ri", "Mi", "Fa", "Fi", "Sol", "Si", "La", "Li", "Ti"
+    };
+
+    private static final String[] SOLFEGE_FLAT = {
+            "Do", "Ra", "Re", "Me", "Mi", "Fa", "Se", "Sol", "Le", "La", "Te", "Ti"
+    };
+
+    private static final String[] ROMAN_UPPER = {"I", "II", "III", "IV", "V", "VI", "VII"};
+    private static final String[] ROMAN_LOWER = {"i", "ii", "iii", "iv", "v", "vi", "vii"};
 
     public static final class ScaleDef {
         public final int index;
@@ -80,7 +97,6 @@ public final class MusicTheory {
     }
 
     public static final ScaleDef[] SCALES = new ScaleDef[]{
-            // Indices 0..13 preserve exact upstream preference indices
             new ScaleDef(0, GROUP_BASIC, R.string.scale_none,
                     new int[]{},
                     new String[]{}),
@@ -123,7 +139,6 @@ public final class MusicTheory {
             new ScaleDef(13, GROUP_MODES, R.string.scale_locrian,
                     new int[]{0, 1, 3, 5, 6, 8, 10},
                     new String[]{"1", "♭2", "♭3", "4", "♭5", "♭6", "♭7"}),
-            // Additional high-value scales (14..19)
             new ScaleDef(14, GROUP_PENTATONIC_BLUES, R.string.scale_blues_major,
                     new int[]{0, 2, 3, 4, 7, 9},
                     new String[]{"1", "2", "♭3", "3", "5", "6"}),
@@ -144,48 +159,63 @@ public final class MusicTheory {
                     new String[]{"1", "2", "♭3", "5", "♭6"})
     };
 
-    private static final class ChordTemplate {
-        final int bitmask;
-        final String symbolSuffix;
+    public static final class ChordDef {
+        public final int index;
+        public final String symbolSuffix;
         @StringRes
-        final int qualityNameResId;
+        public final int qualityNameResId;
+        public final int[] intervals;
+        final int bitmask;
 
-        ChordTemplate(String symbolSuffix, @StringRes int qualityNameResId, int... intervals) {
+        ChordDef(int index, String symbolSuffix, @StringRes int qualityNameResId, int... intervals) {
+            this.index = index;
+            this.symbolSuffix = symbolSuffix;
+            this.qualityNameResId = qualityNameResId;
+            this.intervals = intervals;
             int mask = 0;
             for (int iv : intervals) {
                 mask |= (1 << floorMod12(iv));
             }
             this.bitmask = mask;
-            this.symbolSuffix = symbolSuffix;
-            this.qualityNameResId = qualityNameResId;
         }
     }
 
-    private static final ChordTemplate[] CHORD_TEMPLATES = new ChordTemplate[]{
-            // Triads & Dyads
-            new ChordTemplate("", R.string.chord_major, 0, 4, 7),
-            new ChordTemplate("m", R.string.chord_minor, 0, 3, 7),
-            new ChordTemplate("dim", R.string.chord_dim, 0, 3, 6),
-            new ChordTemplate("aug", R.string.chord_aug, 0, 4, 8),
-            new ChordTemplate("sus2", R.string.chord_sus2, 0, 2, 7),
-            new ChordTemplate("sus4", R.string.chord_sus4, 0, 5, 7),
-            new ChordTemplate("5", R.string.chord_5, 0, 7),
-            // Seventh & Sixth & Add9 Chords
-            new ChordTemplate("maj7", R.string.chord_maj7, 0, 4, 7, 11),
-            new ChordTemplate("m7", R.string.chord_min7, 0, 3, 7, 10),
-            new ChordTemplate("7", R.string.chord_dom7, 0, 4, 7, 10),
-            new ChordTemplate("m7♭5", R.string.chord_m7b5, 0, 3, 6, 10),
-            new ChordTemplate("dim7", R.string.chord_dim7, 0, 3, 6, 9),
-            new ChordTemplate("m(maj7)", R.string.chord_mmaj7, 0, 3, 7, 11),
-            new ChordTemplate("6", R.string.chord_6, 0, 4, 7, 9),
-            new ChordTemplate("m6", R.string.chord_m6, 0, 3, 7, 9),
-            new ChordTemplate("add9", R.string.chord_add9, 0, 2, 4, 7),
-            new ChordTemplate("m(add9)", R.string.chord_madd9, 0, 2, 3, 7),
-            // Ninth Chords
-            new ChordTemplate("9", R.string.chord_9, 0, 2, 4, 7, 10),
-            new ChordTemplate("maj9", R.string.chord_maj9, 0, 2, 4, 7, 11),
-            new ChordTemplate("m9", R.string.chord_m9, 0, 2, 3, 7, 10)
+    public static final ChordDef[] CHORD_DEFS = new ChordDef[]{
+            new ChordDef(0, "", R.string.chord_major, 0, 4, 7),
+            new ChordDef(1, "m", R.string.chord_minor, 0, 3, 7),
+            new ChordDef(2, "dim", R.string.chord_dim, 0, 3, 6),
+            new ChordDef(3, "aug", R.string.chord_aug, 0, 4, 8),
+            new ChordDef(4, "sus2", R.string.chord_sus2, 0, 2, 7),
+            new ChordDef(5, "sus4", R.string.chord_sus4, 0, 5, 7),
+            new ChordDef(6, "5", R.string.chord_5, 0, 7),
+            new ChordDef(7, "maj7", R.string.chord_maj7, 0, 4, 7, 11),
+            new ChordDef(8, "m7", R.string.chord_min7, 0, 3, 7, 10),
+            new ChordDef(9, "7", R.string.chord_dom7, 0, 4, 7, 10),
+            new ChordDef(10, "m7♭5", R.string.chord_m7b5, 0, 3, 6, 10),
+            new ChordDef(11, "dim7", R.string.chord_dim7, 0, 3, 6, 9),
+            new ChordDef(12, "m(maj7)", R.string.chord_mmaj7, 0, 3, 7, 11),
+            new ChordDef(13, "6", R.string.chord_6, 0, 4, 7, 9),
+            new ChordDef(14, "m6", R.string.chord_m6, 0, 3, 7, 9),
+            new ChordDef(15, "add9", R.string.chord_add9, 0, 4, 7, 14),
+            new ChordDef(16, "m(add9)", R.string.chord_madd9, 0, 3, 7, 14),
+            new ChordDef(17, "9", R.string.chord_9, 0, 4, 7, 10, 14),
+            new ChordDef(18, "maj9", R.string.chord_maj9, 0, 4, 7, 11, 14),
+            new ChordDef(19, "m9", R.string.chord_m9, 0, 3, 7, 10, 14)
     };
+
+    public static final class DiatonicChord {
+        public final String roman;
+        public final int rootPitchClass;
+        public final int chordDefIndex;
+        public final String symbol;
+
+        DiatonicChord(String roman, int rootPitchClass, int chordDefIndex, String symbol) {
+            this.roman = roman;
+            this.rootPitchClass = rootPitchClass;
+            this.chordDefIndex = chordDefIndex;
+            this.symbol = symbol;
+        }
+    }
 
     public static final class ChordMatch {
         public final int rootPitchClass;
@@ -237,9 +267,14 @@ public final class MusicTheory {
         return SCALES.length;
     }
 
-    /**
-     * Keys traditionally spelled with flats: F(5), Bb(10), Eb(3), Ab(8), Db(1), Gb(6)
-     */
+    @NonNull
+    public static ChordDef getChordDef(int index) {
+        if (index < 0 || index >= CHORD_DEFS.length) {
+            return CHORD_DEFS[0];
+        }
+        return CHORD_DEFS[index];
+    }
+
     public static boolean preferFlatsForRoot(int rootPitchClass) {
         int r = floorMod12(rootPitchClass);
         return r == 1 || r == 3 || r == 5 || r == 8 || r == 10;
@@ -261,6 +296,14 @@ public final class MusicTheory {
     @NonNull
     public static String intervalName(int midi, int rootPitchClass) {
         return INTERVAL_NAMES[floorMod12(midi - rootPitchClass)];
+    }
+
+    @NonNull
+    public static String solfegeName(int midi, int rootPitchClass, boolean preferFlats, int solfegeMode) {
+        int idx = (solfegeMode == SOLFEGE_MOVABLE_DO)
+                ? floorMod12(midi - rootPitchClass)
+                : floorMod12(midi);
+        return preferFlats ? SOLFEGE_FLAT[idx] : SOLFEGE_SHARP[idx];
     }
 
     public static double midiToFrequency(int midi, int concertA) {
@@ -289,6 +332,114 @@ public final class MusicTheory {
     }
 
     @NonNull
+    public static int[] buildChordMidis(int rootPitchClass, int chordDefIndex, int inversion, int preferredAnchorMidi) {
+        ChordDef def = getChordDef(chordDefIndex);
+        int rootPc = floorMod12(rootPitchClass);
+        int anchor = Math.max(48, Math.min(72, preferredAnchorMidi));
+        int baseOctave = Math.floorDiv(anchor, 12) * 12;
+        int rootMidi = baseOctave + rootPc;
+        if (rootMidi < anchor - 4) rootMidi += 12;
+        while (rootMidi > 76) rootMidi -= 12;
+        while (rootMidi < 40) rootMidi += 12;
+
+        int n = def.intervals.length;
+        int[] midis = new int[n];
+        for (int i = 0; i < n; i++) {
+            midis[i] = rootMidi + def.intervals[i];
+        }
+        int inv = Math.max(0, Math.min(inversion, n - 1));
+        for (int i = 0; i < inv; i++) {
+            midis[i] += 12;
+        }
+        Arrays.sort(midis);
+        // Keep top note within playable piano range
+        while (midis[midis.length - 1] > 104) {
+            for (int i = 0; i < midis.length; i++) midis[i] -= 12;
+        }
+        return midis;
+    }
+
+    @NonNull
+    public static String formatChordNotes(@NonNull int[] midis, boolean preferFlats) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < midis.length; i++) {
+            if (i > 0) sb.append(" · ");
+            sb.append(midiToNoteName(midis[i], preferFlats));
+        }
+        return sb.toString();
+    }
+
+    @NonNull
+    public static List<DiatonicChord> getDiatonicChords(int scaleIndex, int rootPitchClass) {
+        List<DiatonicChord> out = new ArrayList<>();
+        int rootPc = floorMod12(rootPitchClass);
+        boolean flats = preferFlatsForRoot(rootPc);
+        ScaleDef def = (scaleIndex == 0) ? SCALES[1] : getScale(scaleIndex);
+
+        if (def.semitones.length == 7) {
+            for (int d = 0; d < 7; d++) {
+                int sRoot = def.semitones[d];
+                int sThird = def.semitones[(d + 2) % 7];
+                int sFifth = def.semitones[(d + 4) % 7];
+                int iv3 = floorMod12(sThird - sRoot);
+                int iv5 = floorMod12(sFifth - sRoot);
+
+                int chordDefIdx;
+                String roman;
+                if (iv3 == 4 && iv5 == 7) {
+                    chordDefIdx = 0; // Major
+                    roman = ROMAN_UPPER[d];
+                } else if (iv3 == 3 && iv5 == 7) {
+                    chordDefIdx = 1; // Minor
+                    roman = ROMAN_LOWER[d];
+                } else if (iv3 == 3 && iv5 == 6) {
+                    chordDefIdx = 2; // dim
+                    roman = ROMAN_LOWER[d] + "°";
+                } else if (iv3 == 4 && iv5 == 8) {
+                    chordDefIdx = 3; // aug
+                    roman = ROMAN_UPPER[d] + "+";
+                } else {
+                    chordDefIdx = 6; // power 5
+                    roman = ROMAN_UPPER[d];
+                }
+                int chordRootPc = floorMod12(rootPc + sRoot);
+                String symbol = pitchClassName(chordRootPc, flats) + CHORD_DEFS[chordDefIdx].symbolSuffix;
+                out.add(new DiatonicChord(roman, chordRootPc, chordDefIdx, symbol));
+            }
+            return out;
+        }
+
+        // For Pentatonic, Blues, Whole Tone, Diminished, Hirajoshi, Chromatic:
+        // find triads/power chords whose tones fit inside the active scale
+        int[] candidateDefs = {0, 1, 2, 3, 5, 4, 6};
+        for (int i = 0; i < def.semitones.length && out.size() < 7; i++) {
+            int relRoot = def.semitones[i];
+            int matchedDef = -1;
+            for (int cIdx : candidateDefs) {
+                ChordDef cd = CHORD_DEFS[cIdx];
+                boolean fits = true;
+                for (int iv : cd.intervals) {
+                    if (!def.containsRelativeSemitone(relRoot + iv)) {
+                        fits = false;
+                        break;
+                    }
+                }
+                if (fits) {
+                    matchedDef = cIdx;
+                    break;
+                }
+            }
+            if (matchedDef >= 0) {
+                int chordRootPc = floorMod12(rootPc + relRoot);
+                String deg = i < def.degreeLabels.length ? def.degreeLabels[i] : String.valueOf(i + 1);
+                String symbol = pitchClassName(chordRootPc, flats) + CHORD_DEFS[matchedDef].symbolSuffix;
+                out.add(new DiatonicChord(deg, chordRootPc, matchedDef, symbol));
+            }
+        }
+        return out;
+    }
+
+    @NonNull
     public static int[] buildScalePreviewMidis(int scaleIndex, int rootPitchClass, int preferredStartMidi) {
         ScaleDef def = getScale(scaleIndex);
         int rootPc = floorMod12(rootPitchClass);
@@ -296,7 +447,6 @@ public final class MusicTheory {
                 ? def.semitones
                 : new int[]{0, 2, 4, 5, 7, 9, 11};
 
-        // Pick a comfortable starting octave near the visible keyboard range (e.g., C3..C5)
         int anchor = Math.max(36, Math.min(72, preferredStartMidi));
         int baseOctave = Math.floorDiv(anchor, 12) * 12;
         int startMidi = baseOctave + rootPc;
@@ -310,8 +460,7 @@ public final class MusicTheory {
             startMidi += 12;
         }
 
-        // Ascending through octave, then descending back to root
-        int ascLen = offsets.length + 1; // includes octave root
+        int ascLen = offsets.length + 1;
         int[] seq = new int[ascLen * 2 - 1];
         for (int i = 0; i < offsets.length; i++) {
             seq[i] = startMidi + offsets[i];
@@ -346,13 +495,11 @@ public final class MusicTheory {
             return null;
         }
 
-        // First try root position (bass note as chord root) for clean, unambiguous results
         ChordMatch rootPos = matchMaskForRoot(mask, bassPc, bassPc);
         if (rootPos != null) {
             return rootPos;
         }
 
-        // Next try inversions (only for >= 3 unique pitch classes)
         if (uniquePcs.size() >= 3) {
             for (int candidateRoot : uniquePcs) {
                 if (candidateRoot == bassPc) continue;
@@ -373,7 +520,7 @@ public final class MusicTheory {
                 rotated |= (1 << floorMod12(pc - rootPc));
             }
         }
-        for (ChordTemplate t : CHORD_TEMPLATES) {
+        for (ChordDef t : CHORD_DEFS) {
             if (t.bitmask == rotated) {
                 return new ChordMatch(rootPc, bassPc, t.symbolSuffix, t.qualityNameResId);
             }

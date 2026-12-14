@@ -2,9 +2,9 @@
  * Semitone - tuner, metronome, and piano for Android
  * Copyright (C) 2019  Andy Tockman <andy@tck.mn>
  * Modified 2026 for Haoke Community Edition of Tonality:
- * Fixed multi-touch NullPointerException, negative coordinate ArrayIndexOutOfBoundsException,
- * unhandled ACTION_CANCEL stuck keys, division-by-zero before layout, and added
- * reference-counted pressed key state and active-notes listener.
+ * Multi-touch crash fixes, ACTION_CANCEL safety, velocity-sensitive Y-axis touch,
+ * zero-permission haptic feedback, external MIDI note hooks, note event listener,
+ * and scale-lock touch filtering.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,6 +27,7 @@ import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewParent;
@@ -34,13 +35,17 @@ import android.view.ViewParent;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
-import java.util.Arrays;
 import java.util.HashMap;
 
 public class PianoView extends View {
 
     public interface OnActiveNotesChangedListener {
         void onActiveNotesChanged(int[] activeMidis, int lastPlayedMidi);
+    }
+
+    public interface OnNoteEventListener {
+        void onNotePlayed(int midi, float velocity);
+        void onNoteReleased(int midi);
     }
 
     public int rows, keys, pitch;
@@ -59,7 +64,12 @@ public class PianoView extends View {
     protected int concert_a;
     protected boolean sustain, labelnotes, labelc;
     protected boolean sustainPedal = true;
+    protected int timbre = PianoEngine.TIMBRE_GRAND_PIANO;
+    protected boolean velocitySensitive = true;
+    protected boolean hapticFeedback = false;
+
     protected OnActiveNotesChangedListener activeNotesListener;
+    protected OnNoteEventListener noteEventListener;
     protected int lastPlayedMidi = -1;
 
     public PianoView(Context context, AttributeSet attrs) {
@@ -91,6 +101,10 @@ public class PianoView extends View {
 
     public void setOnActiveNotesChangedListener(OnActiveNotesChangedListener listener) {
         this.activeNotesListener = listener;
+    }
+
+    public void setOnNoteEventListener(OnNoteEventListener listener) {
+        this.noteEventListener = listener;
     }
 
     public void updateParams(boolean inval) {
@@ -161,6 +175,20 @@ public class PianoView extends View {
         return p >= 0 && p < pressed.length && pressed[p];
     }
 
+    protected boolean isKeyTouchAllowed(int midi) {
+        return midi >= 0 && midi < pressed.length;
+    }
+
+    protected float computeTouchVelocity(MotionEvent ev, int pidx) {
+        if (!velocitySensitive || rows <= 0 || getHeight() <= 0) {
+            return 0.88f;
+        }
+        float rowHeight = getHeight() / (float) rows;
+        int row = Math.max(0, Math.min((int) (ev.getY(pidx) / rowHeight), rows - 1));
+        float normY = Math.max(0f, Math.min(1f, (ev.getY(pidx) - row * rowHeight) / Math.max(1f, rowHeight)));
+        return 0.45f + 0.55f * normY;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         ViewParent parent = getParent();
@@ -168,7 +196,7 @@ public class PianoView extends View {
             parent.requestDisallowInterceptTouchEvent(true);
         }
 
-        if (whiteWidth <= 0 || whiteHeight <= 0 || pitches == null || rows <= 0 || keys <= 0) {
+        if (getWidth() <= 0 || getHeight() <= 0 || pitches == null || rows <= 0 || keys <= 0) {
             return false;
         }
 
@@ -181,9 +209,9 @@ public class PianoView extends View {
                 onUserTouchStarted();
                 pid = ev.getPointerId(0);
                 p = getPitch(ev, 0);
-                if (p >= 0) {
+                if (p >= 0 && isKeyTouchAllowed(p)) {
                     pointers.put(pid, p);
-                    play(p);
+                    play(p, computeTouchVelocity(ev, 0), true);
                     invalidate();
                 }
                 return true;
@@ -194,9 +222,9 @@ public class PianoView extends View {
                 int actionIndex = ev.getActionIndex();
                 pid = ev.getPointerId(actionIndex);
                 p = getPitch(ev, actionIndex);
-                if (p >= 0) {
+                if (p >= 0 && isKeyTouchAllowed(p)) {
                     pointers.put(pid, p);
-                    play(p);
+                    play(p, computeTouchVelocity(ev, actionIndex), true);
                     invalidate();
                 }
                 return true;
@@ -207,22 +235,25 @@ public class PianoView extends View {
                 for (int i = 0; i < np; ++i) {
                     pid = ev.getPointerId(i);
                     p = getPitch(ev, i);
+                    boolean allowed = (p >= 0 && isKeyTouchAllowed(p));
                     Integer prev = pointers.get(pid);
                     if (prev == null) {
-                        if (p >= 0) {
+                        if (allowed) {
                             pointers.put(pid, p);
-                            play(p);
+                            play(p, computeTouchVelocity(ev, i), true);
                             anyChange = true;
                         }
                     } else if (prev != p) {
-                        stop(prev);
-                        if (p >= 0) {
+                        if (allowed) {
+                            stop(prev);
                             pointers.put(pid, p);
-                            play(p);
-                        } else {
+                            play(p, computeTouchVelocity(ev, i), true);
+                            anyChange = true;
+                        } else if (p < 0) {
+                            stop(prev);
                             pointers.remove(pid);
+                            anyChange = true;
                         }
-                        anyChange = true;
                     }
                 }
                 if (anyChange) invalidate();
@@ -236,7 +267,6 @@ public class PianoView extends View {
                     stop(removed);
                 }
                 if (!pointers.isEmpty()) {
-                    // Clean up any stray pointers when last finger lifts
                     releaseAllKeys();
                 } else {
                     invalidate();
@@ -263,8 +293,21 @@ public class PianoView extends View {
         return false;
     }
 
+    public void onExternalMidiNoteOn(int midi, float velocity) {
+        if (midi < 0 || midi >= pressed.length) return;
+        onUserTouchStarted();
+        play(midi, velocity, false);
+        invalidate();
+    }
+
+    public void onExternalMidiNoteOff(int midi) {
+        if (midi < 0 || midi >= pressed.length) return;
+        stop(midi);
+        invalidate();
+    }
+
     protected void onUserTouchStarted() {
-        // Subclasses may cancel scale preview playback when user touches keyboard
+        // Subclasses may cancel preview playback on user touch
     }
 
     public void releaseAllKeys() {
@@ -276,6 +319,9 @@ public class PianoView extends View {
                 activeCounts[i] = 0;
                 pressed[i] = false;
                 PianoEngine.stopNote(i, !sustainPedal || sustain);
+                if (noteEventListener != null) {
+                    noteEventListener.onNoteReleased(i);
+                }
             }
         }
         if (hadPressed) {
@@ -314,12 +360,22 @@ public class PianoView extends View {
     }
 
     protected void play(int midi) {
+        play(midi, 0.88f, false);
+    }
+
+    protected void play(int midi, float velocity, boolean triggerHaptic) {
         if (midi < 0 || midi >= pressed.length) return;
         activeCounts[midi]++;
         pressed[midi] = true;
-        if (PianoEngine.isPlayableSample(midi) || sustain) {
+        if (triggerHaptic && hapticFeedback) {
+            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        }
+        if (PianoEngine.isPlayableMidi(midi, timbre, sustain)) {
             lastPlayedMidi = midi;
-            PianoEngine.playNote(midi, concert_a, sustainPedal, sustain);
+            PianoEngine.playNote(midi, concert_a, sustainPedal, sustain, timbre, velocity);
+        }
+        if (noteEventListener != null) {
+            noteEventListener.onNotePlayed(midi, velocity);
         }
         notifyActiveNotesChanged();
     }
@@ -332,6 +388,9 @@ public class PianoView extends View {
         if (activeCounts[midi] == 0) {
             pressed[midi] = false;
             PianoEngine.stopNote(midi, !sustainPedal || sustain);
+            if (noteEventListener != null) {
+                noteEventListener.onNoteReleased(midi);
+            }
         }
         notifyActiveNotesChanged();
     }

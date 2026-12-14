@@ -10,6 +10,13 @@
     <string name="title_display_settings">显示与音色设置</string>
     <string name="title_theme_select">界面配色主题</string>
     <string name="title_concert_a">A4 标准音高</string>
+    <string name="title_timbre_select">键盘音色</string>
+    <string name="title_solfege_select">唱名标注（Do Re Mi）</string>
+    <string name="title_scale_lock_select">调内锁键防弹错模式</string>
+    <string name="title_chord_dictionary">和弦字典与亮键试听</string>
+    <string name="title_metronome">内置节拍器</string>
+    <string name="title_quiz_select">听音与认键小练习</string>
+    <string name="title_recorder">旋律草稿录制与慢速跟弹</string>
 
     <!-- Main HUD & Toolbar -->
     <string name="hud_tap_to_play">轻触琴键弹奏 · 多指同按自动识别和弦</string>
@@ -20,9 +27,10 @@
     <string name="hud_scale_notes_format">%1$s %2$s · %3$s</string>
     <string name="hud_no_scale_hint">自由弹奏模式 · 可在下方选择音阶</string>
     <string name="hud_out_of_range">超出可发声钢琴音域（C1–C8）</string>
+    <string name="hud_chord_guide_format">和弦亮键：%1$s（%2$s）· %3$s</string>
 
-    <!-- Quick Actions & Content Descriptions -->
-    <string name="action_play_scale">试听音阶</string>
+    <!-- Quick Actions & Practice Strip -->
+    <string name="action_play_scale">试听</string>
     <string name="action_stop_scale">停止</string>
     <string name="action_sustain">延音</string>
     <string name="action_sustain_on">延音开</string>
@@ -30,6 +38,19 @@
     <string name="action_switch_to_list">列表选择</string>
     <string name="action_switch_to_circle">五度圈</string>
     <string name="action_close">完成</string>
+    <string name="chip_chords">和弦库</string>
+    <string name="chip_metronome">节拍器</string>
+    <string name="chip_metronome_bpm">♩ %1$d</string>
+    <string name="chip_quiz">小练习</string>
+    <string name="chip_recorder">录音回放</string>
+    <string name="chip_recording_live">● 录制中 (%1$d)</string>
+    <string name="chip_playing_live">▶ 回放中</string>
+    <string name="chip_scale_lock_off">锁调：关</string>
+    <string name="chip_scale_lock_mute">已锁调外</string>
+    <string name="chip_scale_lock_only">纯音阶键</string>
+    <string name="chip_clear_chord">清除亮键</string>
+
+    <!-- Content Descriptions -->
     <string name="cd_adjust_keyboard">调整键盘布局与音域</string>
     <string name="cd_octave_down">降低一个八度</string>
     <string name="cd_octave_up">升高一个八度</string>
@@ -59,21 +80,113 @@
     <string name="circle_legend_outer">外圈：大调</string>
     <string name="circle_legend_inner">内圈：关系小调</string>
 
-    <!-- Piano Preferences & Menu -->
+    <!-- Chord Dictionary Sheet -->
+    <string name="chord_dict_root">根音</string>
+    <string name="chord_dict_quality">和弦类型</string>
+    <string name="chord_dict_inversion">转位形式</string>
+    <string name="chord_inv_root">原位</string>
+    <string name="chord_inv_1st">第一转位</string>
+    <string name="chord_inv_2nd">第二转位</string>
+    <string name="chord_inv_3rd">第三转位</string>
+    <string name="chord_play_block">柱式和弦</string>
+    <string name="chord_play_arp">分解琶音</string>
+    <string name="chord_highlight_play">亮键并试听</string>
+    <string name="chord_clear">清除亮键</string>
+
+    <!-- Metronome Sheet -->
+    <string name="metro_bpm_format">%1$d BPM</string>
+    <string name="metro_time_sig">拍号选择</string>
+    <string name="metro_tap_tempo">点击测速</string>
+    <string name="metro_start">开始打拍</string>
+    <string name="metro_stop">停止节拍</string>
+
+    <!-- Quiz Mode & Bar -->
+    <string name="quiz_mode_find_key">看名找键练习</string>
+    <string name="quiz_mode_find_key_desc">根据目标音名在钢琴键盘上直接按下对应琴键</string>
+    <string name="quiz_mode_ear_interval">听音辨音程</string>
+    <string name="quiz_mode_ear_interval_desc">聆听两个音符，从四个选项中辨别音程关系</string>
+    <string name="quiz_mode_ear_chord">听音辨和弦</string>
+    <string name="quiz_mode_ear_chord_desc">聆听和弦音响色彩，判断大小三、七和弦等类型</string>
+    <string name="quiz_prompt_find_key">请按下琴键：%1$s</string>
+    <string name="quiz_prompt_ear_interval">请听音辨别音程</string>
+    <string name="quiz_prompt_ear_chord">请听音辨别和弦类型</string>
+    <string name="quiz_replay">重听</string>
+    <string name="quiz_exit">退出</string>
+    <string name="quiz_score_format">答对 %1$d/%2$d · 连对 %3$d</string>
+    <string name="quiz_feedback_correct">答对了！（%1$s）</string>
+    <string name="quiz_feedback_wrong">正确答案：%1$s</string>
+
+    <!-- Interval Full Names (for Quiz choices) -->
+    <string name="iv_name_P1">纯一度</string>
+    <string name="iv_name_m2">小二度</string>
+    <string name="iv_name_M2">大二度</string>
+    <string name="iv_name_m3">小三度</string>
+    <string name="iv_name_M3">大三度</string>
+    <string name="iv_name_P4">纯四度</string>
+    <string name="iv_name_Tri">三全音</string>
+    <string name="iv_name_P5">纯五度</string>
+    <string name="iv_name_m6">小六度</string>
+    <string name="iv_name_M6">大六度</string>
+    <string name="iv_name_m7">小七度</string>
+    <string name="iv_name_M7">大七度</string>
+
+    <!-- Melody Recorder Sheet -->
+    <string name="rec_start">开始录制</string>
+    <string name="rec_stop_save">停止并保存</string>
+    <string name="rec_recording_hint">正在本地记录琴键事件（无需麦克风权限），请直接弹奏</string>
+    <string name="rec_speed_label">慢速跟弹倍速</string>
+    <string name="rec_loop_label">循环回放</string>
+    <string name="rec_saved_header">本地已保存草稿</string>
+    <string name="rec_empty">暂无草稿。点击「开始录制」弹一段旋律或和弦，即可按 0.5× 慢速亮键跟弹。</string>
+    <string name="rec_take_prefix">灵感草稿</string>
+    <string name="rec_take_meta_format">%1$d 音符 · %2$.1f 秒</string>
+    <string name="rec_play">回放</string>
+    <string name="rec_stop">停止</string>
+    <string name="rec_delete">删除</string>
+    <string name="rec_saved_toast">已保存草稿（%1$d 个音符）</string>
+    <string name="rec_empty_toast">本次录制未检测到弹奏音符</string>
+
+    <!-- Piano Preferences & Settings -->
     <string name="piano_labelnotes">显示琴键音名</string>
     <string name="piano_labelc">仅标注 C 键音名</string>
+    <string name="piano_label_black_notes">黑键显示音名（C♯/D♭）</string>
     <string name="piano_labelintervals">显示音程标注</string>
     <string name="piano_label_degrees">显示音阶简谱级数（1–7）</string>
     <string name="piano_row_direction">低音排在上方</string>
     <string name="piano_sustain_pedal">自然钢琴延音</string>
     <string name="piano_continuous_tone">长按持续合成音</string>
+    <string name="piano_velocity_sensitive">触键位置模拟力度（上轻下重）</string>
+    <string name="piano_haptic_feedback">轻触震动反馈（无需额外权限）</string>
+    <string name="piano_show_practice_strip">显示顺阶和弦与练习工具栏</string>
     <string name="piano_theme_less">极简少色模式</string>
     <string name="piano_circleoffifths">使用五度圈选择根音</string>
     <string name="menu_section_labels">琴键标注</string>
-    <string name="menu_section_sound">发声与排布</string>
-    <string name="menu_section_appearance">外观与调音</string>
-    <string name="menu_theme_format">配色主题：%1$s</string>
-    <string name="menu_concert_a_format">A4 基准音高：%1$d Hz</string>
+    <string name="menu_section_sound">音色、手感与排布</string>
+    <string name="menu_section_appearance">外观、调音与外接 MIDI</string>
+    <string name="menu_theme_format">主题：%1$s</string>
+    <string name="menu_concert_a_format">A4：%1$d Hz</string>
+    <string name="menu_timbre_format">音色：%1$s</string>
+    <string name="menu_solfege_format">唱名：%1$s</string>
+    <string name="menu_scale_lock_format">锁键：%1$s</string>
+
+    <!-- Timbres, Solfege & Scale Lock options -->
+    <string name="timbre_grand_piano">原声钢琴</string>
+    <string name="timbre_electric_piano">柔和电钢</string>
+    <string name="timbre_warm_organ">温暖风琴</string>
+    <string name="timbre_pluck">拨弦木琴</string>
+
+    <string name="solfege_off">关闭</string>
+    <string name="solfege_movable">首调唱名</string>
+    <string name="solfege_fixed">固定调唱名</string>
+
+    <string name="scale_lock_off">关闭（全十二平均律）</string>
+    <string name="scale_lock_mute">锁定调外键（防弹错）</string>
+    <string name="scale_lock_keys_only">仅显示调内音阶键</string>
+
+    <!-- MIDI Status -->
+    <string name="midi_status_connected">已连接外部 MIDI 键盘：%1$s</string>
+    <string name="midi_status_ready">USB OTG / 蓝牙 MIDI 已就绪（等待接入设备）</string>
+    <string name="midi_status_unsupported">当前设备不支持 Android MIDI 硬件输入</string>
 
     <!-- Themes -->
     <string name="theme_studio_light">雅致浅色</string>
@@ -138,12 +251,12 @@
     <!-- About Screen -->
     <string name="about_version_format">版本 %1$s</string>
     <string name="about_community_badge">基于 sluedecke/tonality 开源项目 · 浩科社区体验优化版本</string>
-    <string name="about_description">调性钢琴键盘（Tonality）是一款免费、离线、开源的安卓乐理与钢琴练习工具，提供多排可弹奏钢琴键盘、音阶高亮、音名/音程/简谱级数标注、五度圈根音选择与实时和弦识别。</string>
+    <string name="about_description">调性钢琴键盘（Tonality）是一款免费、离线、零权限的开源安卓乐理与钢琴练习工具，集成了多排键盘、20 种音阶与顺阶和弦亮键、和弦字典、锁调防弹错、Do Re Mi 唱名、听音认键练习、精准节拍器、多音色力度触控、USB/蓝牙 MIDI 键盘联动与本地旋律慢速跟弹。</string>
     <string name="about_section_haoke">社区主页</string>
     <string name="about_haoke_title">浩科工具站</string>
     <string name="about_haoke_subtitle">https://haoke.org</string>
     <string name="about_section_upstream">上游项目与开源许可</string>
-    <string name="about_upstream_body">上游原项目：Tonality，作者 Sascha Lüdecke（sascha@currit.net）。\n开源许可证：GNU General Public License v3.0 or later（GPL-3.0-or-later）。\n\n音频与开源组件致谢：\n• 琴键视图架构源自 Andy Tockman 的 Semitone 项目（GPL-3.0-or-later）\n• 钢琴采样音频源自 University of Iowa Musical Instrument Samples 项目\n• 浩科优化版采用纯 Android AudioTrack + MediaCodec 低延迟本地音频混音引擎\n• 图标采用 Material Design Icons（Apache-2.0）</string>
+    <string name="about_upstream_body">上游原项目：Tonality，作者 Sascha Lüdecke（sascha@currit.net）。\n开源许可证：GNU General Public License v3.0 or later（GPL-3.0-or-later）。\n\n音频与开源组件致谢：\n• 琴键视图架构源自 Andy Tockman 的 Semitone 项目（GPL-3.0-or-later）\n• 钢琴采样音频源自 University of Iowa Musical Instrument Samples 项目\n• 浩科优化版采用纯 Android AudioTrack + MediaCodec 低延迟多音色 PCM 引擎与精准节拍器\n• 图标采用 Material Design Icons（Apache-2.0）</string>
     <string name="about_open_upstream">访问上游 GitHub 仓库</string>
     <string name="about_open_semitone">访问 Semitone 项目主页</string>
     <string name="about_open_browser_error">未找到可用的系统浏览器打开链接。</string>

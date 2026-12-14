@@ -2,9 +2,9 @@
  * Semitone - tuner, metronome, and piano for Android
  * Copyright (C) 2019  Andy Tockman <andy@tck.mn>
  * Modified 2026 for Haoke Community Edition of Tonality:
- * Replaced native FFmpeg/Oboe JNI backend with pure-Android AudioTrack + MediaCodec
- * low-latency cached PCM mixer for Android 15/16 compatibility, zero-blocking touch,
- * rotation-safe lifecycle, and leak-free polyphony.
+ * Pure-Android AudioTrack + MediaCodec low-latency cached PCM mixer with
+ * multi-timbre synthesis (Grand Piano, Electric Piano, Warm Organ, Pluck),
+ * touch/MIDI velocity dynamics, and sample-accurate built-in metronome.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,6 +34,8 @@ import android.media.MediaDataSource;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.util.Log;
 
@@ -50,17 +52,27 @@ import java.util.concurrent.Executors;
 
 public class PianoEngine {
 
+    public interface OnMetronomeBeatListener {
+        void onMetronomeBeat(int beatIndex, int beatsPerBar);
+    }
+
     private static final String TAG = "TonalityAudio";
 
     public static final int MIN_SAMPLE_MIDI = 24; // C1
     public static final int MAX_SAMPLE_MIDI = 108; // C8
 
-    private static final int MAX_VOICES = 20;
+    public static final int TIMBRE_GRAND_PIANO = 0;
+    public static final int TIMBRE_ELECTRIC_PIANO = 1;
+    public static final int TIMBRE_WARM_ORGAN = 2;
+    public static final int TIMBRE_PLUCK = 3;
+
+    private static final int MAX_VOICES = 24;
     private static final int MIX_CHUNK_FRAMES = 256;
     private static final int IDLE_SILENCE_CHUNKS = 280; // ~1.5s at 48kHz
 
     private static final Object LIFECYCLE_LOCK = new Object();
     private static final Object VOICES_LOCK = new Object();
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static AssetManager appAssets;
     private static int outputSampleRate = 44100;
@@ -77,6 +89,19 @@ public class PianoEngine {
     private static final Voice[] VOICES = new Voice[MAX_VOICES];
     private static long voiceSequence = 0L;
 
+    // Sample-accurate built-in metronome state (accessed under VOICES_LOCK)
+    private static volatile boolean metronomeRunning = false;
+    private static volatile int metronomeBpm = 100;
+    private static volatile int metronomeBeatsPerBar = 4;
+    private static int metronomeBeatIndex = 0;
+    private static long metronomeFramesUntilNext = 0;
+    private static int clickFramesRemaining = 0;
+    private static double clickPhase = 0.0;
+    private static double clickPhaseInc = 0.0;
+    private static float clickAmp = 0.0f;
+    private static float clickDecay = 0.996f;
+    private static volatile OnMetronomeBeatListener metronomeBeatListener;
+
     private static final class DecodedSample {
         final short[] pcm;
         final int sampleRate;
@@ -90,7 +115,8 @@ public class PianoEngine {
     private static final class Voice {
         final long id;
         final int midi;
-        final short[] pcm; // null => harmonic synth fallback / sustain tone
+        final short[] pcm; // null => pure algorithm timbre synth
+        final int timbre;
         final double step;
         final boolean continuousTone;
         double pos;
@@ -106,6 +132,7 @@ public class PianoEngine {
             this.id = id;
             this.midi = midi;
             this.pcm = pcm;
+            this.timbre = TIMBRE_GRAND_PIANO;
             this.step = step;
             this.continuousTone = false;
             this.pos = 0.0;
@@ -115,12 +142,13 @@ public class PianoEngine {
             this.releaseStep = 1.0f / (outputSampleRate * 0.16f);
         }
 
-        Voice(long id, int midi, int concertA, int sampleRate, boolean continuousTone, float gain) {
+        Voice(long id, int midi, int concertA, int sampleRate, int timbre, boolean continuousTone, float gain) {
             this.id = id;
             this.midi = midi;
             this.pcm = null;
+            this.timbre = timbre;
             this.step = 0.0;
-            this.continuousTone = continuousTone;
+            this.continuousTone = continuousTone || timbre == TIMBRE_WARM_ORGAN;
             double freq = concertA * Math.pow(2.0, (midi - 69) / 12.0);
             this.phase = 0.0;
             this.phaseInc = 2.0 * Math.PI * freq / sampleRate;
@@ -128,12 +156,21 @@ public class PianoEngine {
             this.gain = gain;
             this.releasing = false;
             this.releaseGain = 1.0f;
-            this.releaseStep = 1.0f / (sampleRate * (continuousTone ? 0.09f : 0.16f));
+            float releaseSec = this.continuousTone ? 0.10f : (timbre == TIMBRE_ELECTRIC_PIANO ? 0.22f : 0.16f);
+            this.releaseStep = 1.0f / Math.max(1.0f, sampleRate * releaseSec);
         }
     }
 
     public static boolean isPlayableSample(int midi) {
         return midi >= MIN_SAMPLE_MIDI && midi <= MAX_SAMPLE_MIDI;
+    }
+
+    public static boolean isPlayableMidi(int midi, int timbre, boolean continuousTone) {
+        if (midi < 0 || midi > 127) return false;
+        if (continuousTone || timbre != TIMBRE_GRAND_PIANO) {
+            return midi >= 12 && midi <= 120;
+        }
+        return isPlayableSample(midi);
     }
 
     public static boolean create(Context context) {
@@ -182,6 +219,7 @@ public class PianoEngine {
             }
             running = false;
             paused = true;
+            metronomeRunning = false;
             threadToJoin = mixerThread;
             mixerThread = null;
             execToShutdown = decodeExecutor;
@@ -223,8 +261,10 @@ public class PianoEngine {
             }
             if (resumedCount == 0) {
                 paused = true;
+                metronomeRunning = false;
                 clearAllVoices();
                 synchronized (VOICES_LOCK) {
+                    clickFramesRemaining = 0;
                     VOICES_LOCK.notifyAll();
                 }
             }
@@ -243,6 +283,55 @@ public class PianoEngine {
         onActivityResume();
     }
 
+    // --- Metronome API ---
+
+    public static void setOnMetronomeBeatListener(OnMetronomeBeatListener listener) {
+        metronomeBeatListener = listener;
+    }
+
+    public static void setMetronomeConfig(int bpm, int beatsPerBar) {
+        int safeBpm = Math.max(40, Math.min(220, bpm));
+        int safeBeats = (beatsPerBar == 2 || beatsPerBar == 3 || beatsPerBar == 4 || beatsPerBar == 6)
+                ? beatsPerBar : 4;
+        synchronized (VOICES_LOCK) {
+            metronomeBpm = safeBpm;
+            metronomeBeatsPerBar = safeBeats;
+            if (metronomeBeatIndex >= safeBeats) {
+                metronomeBeatIndex = 0;
+            }
+        }
+    }
+
+    public static int getMetronomeBpm() {
+        return metronomeBpm;
+    }
+
+    public static int getMetronomeBeatsPerBar() {
+        return metronomeBeatsPerBar;
+    }
+
+    public static boolean isMetronomeRunning() {
+        return metronomeRunning;
+    }
+
+    public static void startMetronome() {
+        if (!running || paused) return;
+        synchronized (VOICES_LOCK) {
+            metronomeBeatIndex = 0;
+            metronomeFramesUntilNext = 0;
+            metronomeRunning = true;
+            VOICES_LOCK.notifyAll();
+        }
+    }
+
+    public static void stopMetronome() {
+        synchronized (VOICES_LOCK) {
+            metronomeRunning = false;
+            clickFramesRemaining = 0;
+            VOICES_LOCK.notifyAll();
+        }
+    }
+
     public static void prewarmRange(int startMidi, int endMidi) {
         int lo = Math.max(MIN_SAMPLE_MIDI, Math.min(startMidi, endMidi));
         int hi = Math.min(MAX_SAMPLE_MIDI, Math.max(startMidi, endMidi));
@@ -252,6 +341,17 @@ public class PianoEngine {
     }
 
     public static void playNote(int midi, int concertA, boolean sustainPedal, boolean continuousTone) {
+        playNote(midi, concertA, sustainPedal, continuousTone, TIMBRE_GRAND_PIANO, 0.88f);
+    }
+
+    public static void playNote(
+            int midi,
+            int concertA,
+            boolean sustainPedal,
+            boolean continuousTone,
+            int timbre,
+            float velocity
+    ) {
         if (!running || paused) {
             return;
         }
@@ -259,27 +359,37 @@ public class PianoEngine {
             return;
         }
         int safeConcertA = (concertA >= 380 && concertA <= 500) ? concertA : 440;
+        float safeVel = Math.max(0.25f, Math.min(1.0f, velocity));
 
         Voice newVoice;
         if (continuousTone) {
-            newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate, true, 0.55f);
+            newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate,
+                    TIMBRE_WARM_ORGAN, true, 0.56f * safeVel);
+        } else if (timbre == TIMBRE_ELECTRIC_PIANO) {
+            newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate,
+                    TIMBRE_ELECTRIC_PIANO, false, 0.72f * safeVel);
+        } else if (timbre == TIMBRE_WARM_ORGAN) {
+            newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate,
+                    TIMBRE_WARM_ORGAN, true, 0.58f * safeVel);
+        } else if (timbre == TIMBRE_PLUCK) {
+            newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate,
+                    TIMBRE_PLUCK, false, 0.74f * safeVel);
         } else if (isPlayableSample(midi)) {
             DecodedSample sample = SAMPLE_CACHE.get(midi);
             if (sample != null && sample.pcm.length > 0) {
                 double step = ((double) sample.sampleRate / (double) outputSampleRate)
                         * (safeConcertA / 440.0);
-                newVoice = new Voice(++voiceSequence, midi, sample.pcm, step, 0.95f);
+                newVoice = new Voice(++voiceSequence, midi, sample.pcm, step, 0.96f * safeVel);
             } else {
-                // Sample not yet decoded: trigger async decode & immediately sound warm piano synth
                 scheduleDecode(midi);
-                newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate, false, 0.65f);
+                newVoice = new Voice(++voiceSequence, midi, safeConcertA, outputSampleRate,
+                        TIMBRE_GRAND_PIANO, false, 0.66f * safeVel);
             }
         } else {
             return;
         }
 
         synchronized (VOICES_LOCK) {
-            // Smoothly damp any previous voice of the exact same pitch to prevent buildup
             int slot = -1;
             int oldestReleasingSlot = -1;
             long oldestReleasingId = Long.MAX_VALUE;
@@ -341,7 +451,7 @@ public class PianoEngine {
 
     // Legacy Semitone API compatibility
     static void play(int pitch, int concertA) {
-        playNote(pitch, concertA, false, true);
+        playNote(pitch, concertA, false, true, TIMBRE_WARM_ORGAN, 0.85f);
     }
 
     static void stop(int pitch) {
@@ -351,7 +461,7 @@ public class PianoEngine {
     static void playFile(String path, int concertA) {
         int midi = parseMidiFromPath(path);
         if (midi >= 0) {
-            playNote(midi, concertA, true, false);
+            playNote(midi, concertA, true, false, TIMBRE_GRAND_PIANO, 0.88f);
         }
     }
 
@@ -527,11 +637,11 @@ public class PianoEngine {
                     continue;
                 }
 
-                boolean hasActiveVoices = mixChunk(mixBuf);
-                if (!hasActiveVoices) {
+                boolean hasActiveSound = mixChunk(mixBuf);
+                if (!hasActiveSound) {
                     if (!trackPlaying) {
                         synchronized (VOICES_LOCK) {
-                            while (running && !paused && !hasAnyActiveVoiceLocked()) {
+                            while (running && !paused && !hasAnySoundActivityLocked()) {
                                 try {
                                     VOICES_LOCK.wait(500);
                                 } catch (InterruptedException e) {
@@ -566,7 +676,6 @@ public class PianoEngine {
                         }
                     }
                     for (int i = 0; i < MIX_CHUNK_FRAMES; i++) {
-                        // Gentle analog-style soft clipping so chords never distort harshly
                         float x = mixBuf[i] * 0.72f;
                         float soft = x / (1.0f + Math.abs(x) * 0.35f);
                         if (soft > 1.0f) soft = 1.0f;
@@ -577,7 +686,6 @@ public class PianoEngine {
 
                 int written = track.write(outBuf, 0, MIX_CHUNK_FRAMES);
                 if (written < 0) {
-                    // Stream disconnected (e.g. Bluetooth/headset switch) — rebuild cleanly
                     try {
                         track.release();
                     } catch (Exception ignored) {
@@ -602,7 +710,8 @@ public class PianoEngine {
         }
     }
 
-    private static boolean hasAnyActiveVoiceLocked() {
+    private static boolean hasAnySoundActivityLocked() {
+        if (metronomeRunning || clickFramesRemaining > 0) return true;
         for (int i = 0; i < MAX_VOICES; i++) {
             if (VOICES[i] != null) return true;
         }
@@ -613,8 +722,46 @@ public class PianoEngine {
         Arrays.fill(mixBuf, 0.0f);
         boolean anyActive = false;
         double invSr = 1.0 / outputSampleRate;
+        int firedBeat = -1;
+        int firedBeatsPerBar = 4;
 
         synchronized (VOICES_LOCK) {
+            // 1. Sample-accurate woodblock metronome
+            if (metronomeRunning || clickFramesRemaining > 0) {
+                anyActive = true;
+                long framesPerBeat = Math.max(4000L, Math.round(outputSampleRate * 60.0 / Math.max(40, metronomeBpm)));
+                for (int i = 0; i < MIX_CHUNK_FRAMES; i++) {
+                    if (metronomeRunning) {
+                        if (metronomeFramesUntilNext <= 0) {
+                            int beat = metronomeBeatIndex;
+                            int bpb = metronomeBeatsPerBar;
+                            boolean accent = (beat == 0);
+                            double clickFreq = accent ? 1680.0 : 1120.0;
+                            clickPhase = 0.0;
+                            clickPhaseInc = 2.0 * Math.PI * clickFreq / outputSampleRate;
+                            clickAmp = accent ? 0.85f : 0.52f;
+                            clickDecay = (float) Math.exp(-1.0 / (outputSampleRate * 0.011));
+                            clickFramesRemaining = Math.max(128, (int) (outputSampleRate * 0.040));
+
+                            firedBeat = beat;
+                            firedBeatsPerBar = bpb;
+                            metronomeBeatIndex = (beat + 1) % bpb;
+                            metronomeFramesUntilNext = framesPerBeat;
+                        }
+                        metronomeFramesUntilNext--;
+                    }
+
+                    if (clickFramesRemaining > 0) {
+                        float clickSample = (float) (Math.sin(clickPhase) + 0.35 * Math.sin(2.42 * clickPhase)) * clickAmp;
+                        mixBuf[i] += clickSample;
+                        clickPhase += clickPhaseInc;
+                        clickAmp *= clickDecay;
+                        clickFramesRemaining--;
+                    }
+                }
+            }
+
+            // 2. Polyphonic piano & multi-timbre synthesizer voices
             for (int vIdx = 0; vIdx < MAX_VOICES; vIdx++) {
                 Voice v = VOICES[vIdx];
                 if (v == null) continue;
@@ -651,24 +798,75 @@ public class PianoEngine {
                         VOICES[vIdx] = null;
                     }
                 } else {
-                    // Warm additive-harmonic piano-like fallback / continuous sustain tone
                     boolean finished = false;
                     for (int i = 0; i < MIX_CHUNK_FRAMES; i++) {
                         double t = v.envTime;
-                        float attack = t < 0.006 ? (float) (t / 0.006) : 1.0f;
-                        float decay = v.continuousTone
-                                ? (0.65f + 0.35f * (float) Math.exp(-t * 2.5))
-                                : (float) Math.exp(-t * 3.8);
-
                         double ph = v.phase;
-                        float wave = (float) (
-                                0.62 * Math.sin(ph)
-                                + 0.24 * Math.sin(2.0 * ph)
-                                + 0.10 * Math.sin(3.0 * ph)
-                                + 0.04 * Math.sin(4.0 * ph)
-                        );
-                        float sample = wave * attack * decay * v.gain;
+                        float wave;
+                        float env;
 
+                        if (v.timbre == TIMBRE_ELECTRIC_PIANO) {
+                            // Rhodes-like bell tine + warm body + subtle tremolo
+                            float attack = t < 0.004 ? (float) (t / 0.004) : 1.0f;
+                            float body = (float) Math.exp(-t * 2.1);
+                            float tine = (float) Math.exp(-t * 16.0);
+                            float trem = 0.92f + 0.08f * (float) Math.sin(2.0 * Math.PI * 4.8 * t);
+                            wave = (float) (
+                                    0.72 * Math.sin(ph)
+                                    + 0.22 * Math.sin(2.0 * ph) * Math.exp(-t * 3.2)
+                                    + 0.26 * Math.sin(3.0 * ph) * tine
+                                    + 0.12 * Math.sin(7.0 * ph) * tine
+                            );
+                            env = attack * body * trem;
+                            if (!v.releasing && t > 1.9) {
+                                finished = true;
+                                break;
+                            }
+                        } else if (v.timbre == TIMBRE_WARM_ORGAN) {
+                            // Classic drawbar organ (8' + 4' + 2 2/3' + 2')
+                            float attack = t < 0.012 ? (float) (t / 0.012) : 1.0f;
+                            wave = (float) (
+                                    0.54 * Math.sin(ph)
+                                    + 0.24 * Math.sin(2.0 * ph)
+                                    + 0.13 * Math.sin(3.0 * ph)
+                                    + 0.09 * Math.sin(4.0 * ph)
+                            );
+                            env = attack * 0.9f;
+                        } else if (v.timbre == TIMBRE_PLUCK) {
+                            // Bright harp / marimba pluck with rapid upper harmonic damping
+                            float attack = t < 0.0025 ? (float) (t / 0.0025) : 1.0f;
+                            float d1 = (float) Math.exp(-t * 4.2);
+                            float d2 = (float) Math.exp(-t * 9.5);
+                            float d3 = (float) Math.exp(-t * 17.0);
+                            wave = (float) (
+                                    0.64 * Math.sin(ph) * d1
+                                    + 0.34 * Math.sin(2.0 * ph) * d2
+                                    + 0.20 * Math.sin(3.0 * ph) * d3
+                                    + 0.10 * Math.sin(4.0 * ph) * d3
+                            );
+                            env = attack;
+                            if (!v.releasing && t > 0.95) {
+                                finished = true;
+                                break;
+                            }
+                        } else {
+                            // Warm piano fallback while MP3 decodes
+                            float attack = t < 0.006 ? (float) (t / 0.006) : 1.0f;
+                            float decay = (float) Math.exp(-t * 3.4);
+                            wave = (float) (
+                                    0.62 * Math.sin(ph)
+                                    + 0.24 * Math.sin(2.0 * ph)
+                                    + 0.10 * Math.sin(3.0 * ph)
+                                    + 0.04 * Math.sin(4.0 * ph)
+                            );
+                            env = attack * decay;
+                            if (!v.releasing && t > 1.2) {
+                                finished = true;
+                                break;
+                            }
+                        }
+
+                        float sample = wave * env * v.gain;
                         if (v.releasing) {
                             v.releaseGain -= v.releaseStep;
                             if (v.releaseGain <= 0.0f) {
@@ -676,9 +874,6 @@ public class PianoEngine {
                                 break;
                             }
                             sample *= v.releaseGain;
-                        } else if (!v.continuousTone && t > 1.15) {
-                            finished = true;
-                            break;
                         }
 
                         mixBuf[i] += sample;
@@ -694,6 +889,16 @@ public class PianoEngine {
                 }
             }
         }
+
+        if (firedBeat >= 0) {
+            final int b = firedBeat;
+            final int bpb = firedBeatsPerBar;
+            OnMetronomeBeatListener listener = metronomeBeatListener;
+            if (listener != null) {
+                MAIN_HANDLER.post(() -> listener.onMetronomeBeat(b, bpb));
+            }
+        }
+
         return anyActive;
     }
 
@@ -820,7 +1025,6 @@ public class PianoEngine {
                 return null;
             }
 
-            // Trim leading MP3 priming silence so keypress attack is immediate
             int trimStart = 0;
             int maxTrim = Math.min(1400, outLen / 4);
             while (trimStart < maxTrim && Math.abs(out[trimStart]) < 110) {
@@ -829,7 +1033,6 @@ public class PianoEngine {
             int finalLen = outLen - trimStart;
             short[] trimmed = Arrays.copyOfRange(out, trimStart, outLen);
 
-            // Micro fade-in (2ms) and smooth tail fade-out (25ms) to guarantee zero clicks
             int fadeIn = Math.min(88, finalLen / 4);
             for (int i = 0; i < fadeIn; i++) {
                 trimmed[i] = (short) (trimmed[i] * ((float) i / fadeIn));

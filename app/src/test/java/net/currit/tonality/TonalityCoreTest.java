@@ -2,6 +2,7 @@ package net.currit.tonality;
 
 import org.junit.Test;
 
+import java.util.List;
 import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
@@ -46,15 +47,13 @@ public class TonalityCoreTest {
 
     @Test
     public void upstreamScalesPreserveExactTheoryAndFixes() {
-        // Harmonic minor (index 3): 1, 2, b3, 4, 5, b6, 7 -> [0, 2, 3, 5, 7, 8, 11]
         MusicTheory.ScaleDef harm = MusicTheory.getScale(3);
-        assertTrue(harm.containsRelativeSemitone(2));  // Major 2nd (PR #11 fix)
-        assertTrue(harm.containsRelativeSemitone(11)); // Raised 7th
+        assertTrue(harm.containsRelativeSemitone(2));
+        assertTrue(harm.containsRelativeSemitone(11));
         assertFalse(harm.containsRelativeSemitone(10));
 
-        // Melodic minor (index 4): 1, 2, b3, 4, 5, 6, 7 -> [0, 2, 3, 5, 7, 9, 11]
         MusicTheory.ScaleDef mel = MusicTheory.getScale(4);
-        assertTrue(mel.containsRelativeSemitone(2));   // Major 2nd (PR #10 fix)
+        assertTrue(mel.containsRelativeSemitone(2));
         assertTrue(mel.containsRelativeSemitone(9));
         assertTrue(mel.containsRelativeSemitone(11));
     }
@@ -75,6 +74,33 @@ public class TonalityCoreTest {
 
         assertNull(MusicTheory.detectChord(new int[]{60}));
         assertNull(MusicTheory.detectChord(new int[]{60, 72}));
+    }
+
+    @Test
+    public void diatonicChordsAndInversionsMatchTheory() {
+        List<MusicTheory.DiatonicChord> cMajChords = MusicTheory.getDiatonicChords(1, 0);
+        assertEquals(7, cMajChords.size());
+        assertEquals("I", cMajChords.get(0).roman);
+        assertEquals("C", cMajChords.get(0).symbol);
+        assertEquals("ii", cMajChords.get(1).roman);
+        assertEquals("Dm", cMajChords.get(1).symbol);
+        assertEquals("vi", cMajChords.get(5).roman);
+        assertEquals("Am", cMajChords.get(5).symbol);
+        assertEquals("vii°", cMajChords.get(6).roman);
+        assertEquals("Bdim", cMajChords.get(6).symbol);
+
+        int[] rootPos = MusicTheory.buildChordMidis(0, 0, 0, 60);
+        int[] firstInv = MusicTheory.buildChordMidis(0, 0, 1, 60);
+        assertEquals(3, rootPos.length);
+        assertEquals(0, MusicTheory.floorMod12(rootPos[0]));
+        assertEquals(4, MusicTheory.floorMod12(firstInv[0]));
+    }
+
+    @Test
+    public void solfegeSupportsMovableAndFixedDo() {
+        // In G major (root=7), G4 (MIDI 67) is Do in movable-Do, Sol in fixed-Do
+        assertEquals("Do", MusicTheory.solfegeName(67, 7, false, MusicTheory.SOLFEGE_MOVABLE_DO));
+        assertEquals("Sol", MusicTheory.solfegeName(67, 7, false, MusicTheory.SOLFEGE_FIXED_DO));
     }
 
     @Test

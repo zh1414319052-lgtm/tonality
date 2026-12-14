@@ -1,21 +1,34 @@
 package net.currit.tonality;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.util.List;
+
 import mn.tck.semitone.PianoEngine;
+import mn.tck.semitone.PianoView;
 
 public class TonalityMainActivity extends BaseActivity {
 
@@ -26,8 +39,34 @@ public class TonalityMainActivity extends BaseActivity {
     private MaterialButton sustainButton;
     private MaterialButton rootNoteButton;
     private MaterialButton scaleButton;
+    private View practiceStripScroll;
+    private LinearLayout practiceStripContainer;
+
+    // Quiz bar views
+    private View quizBar;
+    private TextView quizPromptText;
+    private TextView quizScoreText;
+    private MaterialButton quizReplayBtn;
+    private MaterialButton quizExitBtn;
+    private GridLayout quizOptionsGrid;
 
     private final TonalityDialogs dialogs = new TonalityDialogs();
+    private final QuizManager quizManager = new QuizManager();
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+
+    private MidiInputManager midiInputManager;
+    private MelodyRecorder melodyRecorder;
+
+    private String activeChordGuideTitle;
+    private int selectedDiatonicIndex = -1;
+    private boolean quizAwaitingNext = false;
+
+    private final Runnable quizNextRunnable = () -> {
+        quizAwaitingNext = false;
+        if (quizManager.isActive()) {
+            advanceQuizQuestion();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +92,9 @@ public class TonalityMainActivity extends BaseActivity {
         });
 
         PianoEngine.acquire(this);
+        PianoEngine.setOnMetronomeBeatListener((beatIndex, beatsPerBar) -> {
+            dialogs.notifyMetronomeBeat(beatIndex, beatsPerBar);
+        });
 
         piano = findViewById(R.id.piano);
         hudPrimary = findViewById(R.id.hud_primary);
@@ -61,21 +103,41 @@ public class TonalityMainActivity extends BaseActivity {
         sustainButton = findViewById(R.id.button_sustain);
         rootNoteButton = findViewById(R.id.button_root_note);
         scaleButton = findViewById(R.id.button_scale);
+        practiceStripScroll = findViewById(R.id.practice_strip_scroll);
+        practiceStripContainer = findViewById(R.id.practice_strip_container);
+
+        quizBar = findViewById(R.id.quiz_bar);
+        quizPromptText = findViewById(R.id.quiz_prompt_text);
+        quizScoreText = findViewById(R.id.quiz_score_text);
+        quizReplayBtn = findViewById(R.id.quiz_replay_btn);
+        quizExitBtn = findViewById(R.id.quiz_exit_btn);
+        quizOptionsGrid = findViewById(R.id.quiz_options_grid);
 
         ImageButton sizingButton = findViewById(R.id.button_sizing);
         ImageButton octaveDownButton = findViewById(R.id.keys_octave_down);
         ImageButton octaveUpButton = findViewById(R.id.keys_octave_up);
         ImageButton moreButton = findViewById(R.id.button_more);
 
+        setupMelodyRecorder();
+        setupMidiInput();
+
         sizingButton.setOnClickListener(v -> dialogs.showAdjustKeyboardSheet(this, piano));
         octaveDownButton.setOnClickListener(v -> piano.octaveLeft(v));
         octaveUpButton.setOnClickListener(v -> piano.octaveRight(v));
 
         rootNoteButton.setOnClickListener(v ->
-                dialogs.showRootNoteSheet(this, piano, this::syncControlsAndIdleHud));
+                dialogs.showRootNoteSheet(this, piano, () -> {
+                    activeChordGuideTitle = null;
+                    selectedDiatonicIndex = -1;
+                    syncAllUi();
+                }));
 
         scaleButton.setOnClickListener(v ->
-                dialogs.showScalePickerSheet(this, piano, this::syncControlsAndIdleHud));
+                dialogs.showScalePickerSheet(this, piano, () -> {
+                    activeChordGuideTitle = null;
+                    selectedDiatonicIndex = -1;
+                    syncAllUi();
+                }));
 
         sustainButton.setOnClickListener(v -> {
             piano.toggleSustainPedal();
@@ -92,23 +154,113 @@ public class TonalityMainActivity extends BaseActivity {
             }
         });
 
+        quizReplayBtn.setOnClickListener(v -> replayCurrentQuizQuestion());
+        quizExitBtn.setOnClickListener(v -> stopQuizMode());
+
         moreButton.setOnClickListener(v -> dialogs.showDisplaySettingsSheet(
                 this,
                 piano,
+                midiInputManager,
                 this::recreate,
+                this::syncPracticeStripVisibility,
                 () -> startActivity(new Intent(TonalityMainActivity.this, AboutTonalityActivity.class))
         ));
 
-        piano.setOnKeyboardConfigChangedListener(this::syncControlsAndIdleHud);
+        piano.setOnKeyboardConfigChangedListener(this::syncAllUi);
         piano.setOnActiveNotesChangedListener(this::onActiveNotesChanged);
+        piano.setOnNoteEventListener(new PianoView.OnNoteEventListener() {
+            @Override
+            public void onNotePlayed(int midi, float velocity) {
+                if (melodyRecorder != null && melodyRecorder.isRecording()) {
+                    melodyRecorder.recordNoteOn(midi, velocity);
+                }
+                if (quizManager.isActive() && !quizAwaitingNext
+                        && quizManager.getMode() == QuizManager.MODE_FIND_KEY) {
+                    handleQuizKeyAnswer(midi);
+                }
+            }
 
-        // Pre-warm currently visible keys immediately on startup
+            @Override
+            public void onNoteReleased(int midi) {
+                if (melodyRecorder != null && melodyRecorder.isRecording()) {
+                    melodyRecorder.recordNoteOff(midi);
+                }
+            }
+        });
+
         PianoEngine.prewarmRange(piano.getLowestVisibleMidi() - 1, piano.getHighestVisibleMidi() + 1);
-
-        syncControlsAndIdleHud();
+        syncAllUi();
     }
 
-    private void syncControlsAndIdleHud() {
+    private void setupMelodyRecorder() {
+        melodyRecorder = new MelodyRecorder(this, new MelodyRecorder.PlaybackCallback() {
+            @Override
+            public void onPlaybackNoteOn(int midi, float velocity) {
+                piano.setPlaybackLight(midi, true);
+                PianoEngine.playNote(midi, piano.getConcertA(), piano.isSustainPedal(),
+                        piano.isContinuousTone(), piano.getTimbre(), velocity);
+            }
+
+            @Override
+            public void onPlaybackNoteOff(int midi) {
+                piano.setPlaybackLight(midi, false);
+                PianoEngine.stopNote(midi, !piano.isSustainPedal() || piano.isContinuousTone());
+            }
+
+            @Override
+            public void onPlaybackStateChanged(boolean playing) {
+                if (!playing) {
+                    piano.clearAllPlaybackLights();
+                }
+                rebuildPracticeStrip();
+            }
+
+            @Override
+            public void onRecordingStateChanged(boolean recording, int noteCount) {
+                rebuildPracticeStrip();
+            }
+        });
+    }
+
+    private void setupMidiInput() {
+        midiInputManager = new MidiInputManager(this, new MidiInputManager.Listener() {
+            @Override
+            public void onMidiNoteOn(int midi, float velocity) {
+                if (piano != null) {
+                    piano.onExternalMidiNoteOn(midi, velocity);
+                }
+            }
+
+            @Override
+            public void onMidiNoteOff(int midi) {
+                if (piano != null) {
+                    piano.onExternalMidiNoteOff(midi);
+                }
+            }
+
+            @Override
+            public void onMidiSustainChanged(boolean sustainDown) {
+                if (piano != null) {
+                    piano.setSustainPedal(sustainDown);
+                    syncSustainButton();
+                }
+            }
+
+            @Override
+            public void onMidiDevicesChanged(@NonNull List<String> connectedDeviceNames) {
+                if (!connectedDeviceNames.isEmpty()) {
+                    Toast.makeText(
+                            TonalityMainActivity.this,
+                            getString(R.string.midi_status_connected, connectedDeviceNames.get(0)),
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            }
+        });
+        midiInputManager.start();
+    }
+
+    private void syncAllUi() {
         int root = piano.getRootNote();
         int scaleIdx = piano.getScale();
         MusicTheory.ScaleDef scaleDef = MusicTheory.getScale(scaleIdx);
@@ -118,7 +270,396 @@ public class TonalityMainActivity extends BaseActivity {
 
         syncSustainButton();
         syncPlayScaleButton();
+        syncPracticeStripVisibility();
+        rebuildPracticeStrip();
         renderIdleHud();
+    }
+
+    private void syncPracticeStripVisibility() {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        boolean show = sp.getBoolean(TonalityPianoView.PREF_SHOW_PRACTICE_STRIP, true);
+        practiceStripScroll.setVisibility((show && !quizManager.isActive()) ? View.VISIBLE : View.GONE);
+    }
+
+    private void rebuildPracticeStrip() {
+        if (practiceStripContainer == null) return;
+        practiceStripContainer.removeAllViews();
+
+        float density = getResources().getDisplayMetrics().density;
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        boolean arpeggio = sp.getBoolean(TonalityDialogs.PREF_CHORD_ARPEGGIO, false);
+
+        // 1. If a chord guide is currently lit, offer a 1-tap Clear pill
+        if (piano.hasChordGuide()) {
+            MaterialButton clearChip = createStripChip(
+                    getString(R.string.chip_clear_chord),
+                    ContextCompat.getColor(this, R.color.colorAccent),
+                    ContextCompat.getColor(this, R.color.white),
+                    false
+            );
+            clearChip.setOnClickListener(v -> {
+                piano.clearChordGuide();
+                activeChordGuideTitle = null;
+                selectedDiatonicIndex = -1;
+                rebuildPracticeStrip();
+                renderIdleHud();
+            });
+            practiceStripContainer.addView(clearChip);
+        }
+
+        // 2. Diatonic Chords for current scale & root
+        List<MusicTheory.DiatonicChord> diatonics =
+                MusicTheory.getDiatonicChords(piano.getScale(), piano.getRootNote());
+        for (int i = 0; i < diatonics.size(); i++) {
+            final int idx = i;
+            final MusicTheory.DiatonicChord dc = diatonics.get(i);
+            boolean selected = (idx == selectedDiatonicIndex && piano.hasChordGuide());
+            String label = dc.roman + " " + dc.symbol;
+            MaterialButton chip = createStripChip(
+                    label,
+                    ContextCompat.getColor(this, selected ? R.color.chordGuideAccent : R.color.colorPrimaryContainer),
+                    ContextCompat.getColor(this, selected ? R.color.white : R.color.colorOnPrimaryContainer),
+                    false
+            );
+            chip.setOnClickListener(v -> {
+                if (selectedDiatonicIndex == idx && piano.hasChordGuide()) {
+                    piano.clearChordGuide();
+                    activeChordGuideTitle = null;
+                    selectedDiatonicIndex = -1;
+                    rebuildPracticeStrip();
+                    renderIdleHud();
+                } else {
+                    int[] midis = MusicTheory.buildChordMidis(
+                            dc.rootPitchClass, dc.chordDefIndex, 0, piano.getLowestVisibleMidi() + 4);
+                    piano.setChordGuideAndPlay(midis, arpeggio);
+                    selectedDiatonicIndex = idx;
+                    boolean flats = MusicTheory.preferFlatsForRoot(dc.rootPitchClass);
+                    String quality = getString(MusicTheory.getChordDef(dc.chordDefIndex).qualityNameResId);
+                    activeChordGuideTitle = getString(
+                            R.string.hud_chord_guide_format,
+                            dc.roman + " " + dc.symbol,
+                            quality,
+                            MusicTheory.formatChordNotes(midis, flats)
+                    );
+                    rebuildPracticeStrip();
+                    renderIdleHud();
+                }
+            });
+            practiceStripContainer.addView(chip);
+        }
+
+        // Visual divider between Diatonic Chords and Practice Studio Tools
+        View div = new View(this);
+        div.setBackgroundColor(ContextCompat.getColor(this, R.color.surfaceStroke));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                Math.max(1, (int) density), (int) (18 * density));
+        dlp.setMargins((int) (4 * density), 0, (int) (8 * density), 0);
+        div.setLayoutParams(dlp);
+        practiceStripContainer.addView(div);
+
+        // 3. Chord Dictionary pill
+        MaterialButton chordDictChip = createStripChip(
+                getString(R.string.chip_chords),
+                ContextCompat.getColor(this, R.color.surfaceElevated),
+                ContextCompat.getColor(this, R.color.textPrimary),
+                true
+        );
+        chordDictChip.setOnClickListener(v -> dialogs.showChordDictionarySheet(
+                this,
+                piano,
+                new TonalityDialogs.ChordSelectionCallback() {
+                    @Override
+                    public void onChordHighlighted(String symbol, String quality, int[] midis, boolean arp) {
+                        selectedDiatonicIndex = -1;
+                        boolean flats = MusicTheory.preferFlatsForRoot(piano.getRootNote());
+                        activeChordGuideTitle = getString(
+                                R.string.hud_chord_guide_format,
+                                symbol,
+                                quality,
+                                MusicTheory.formatChordNotes(midis, flats)
+                        );
+                        rebuildPracticeStrip();
+                        renderIdleHud();
+                    }
+
+                    @Override
+                    public void onChordCleared() {
+                        selectedDiatonicIndex = -1;
+                        activeChordGuideTitle = null;
+                        rebuildPracticeStrip();
+                        renderIdleHud();
+                    }
+                }
+        ));
+        practiceStripContainer.addView(chordDictChip);
+
+        // 4. Metronome pill
+        boolean metroOn = PianoEngine.isMetronomeRunning();
+        String metroLabel = metroOn
+                ? getString(R.string.chip_metronome_bpm, PianoEngine.getMetronomeBpm())
+                : getString(R.string.chip_metronome);
+        MaterialButton metroChip = createStripChip(
+                metroLabel,
+                ContextCompat.getColor(this, metroOn ? R.color.colorPrimary : R.color.surfaceElevated),
+                ContextCompat.getColor(this, metroOn ? R.color.colorOnPrimary : R.color.textPrimary),
+                !metroOn
+        );
+        metroChip.setOnClickListener(v -> dialogs.showMetronomeSheet(this, this::rebuildPracticeStrip));
+        practiceStripContainer.addView(metroChip);
+
+        // 5. Ear & Key Quiz pill
+        MaterialButton quizChip = createStripChip(
+                getString(R.string.chip_quiz),
+                ContextCompat.getColor(this, R.color.surfaceElevated),
+                ContextCompat.getColor(this, R.color.textPrimary),
+                true
+        );
+        quizChip.setOnClickListener(v -> dialogs.showQuizSelectSheet(this, this::startQuizMode));
+        practiceStripContainer.addView(quizChip);
+
+        // 6. Melody Recorder pill
+        boolean isRec = melodyRecorder != null && melodyRecorder.isRecording();
+        boolean isPlay = melodyRecorder != null && melodyRecorder.isPlaying();
+        String recLabel;
+        int recBg;
+        int recFg;
+        if (isRec) {
+            recLabel = getString(R.string.chip_recording_live, melodyRecorder.getRecordedNoteCount());
+            recBg = ContextCompat.getColor(this, R.color.recordActive);
+            recFg = ContextCompat.getColor(this, R.color.white);
+        } else if (isPlay) {
+            recLabel = getString(R.string.chip_playing_live);
+            recBg = ContextCompat.getColor(this, R.color.colorPrimary);
+            recFg = ContextCompat.getColor(this, R.color.colorOnPrimary);
+        } else {
+            recLabel = getString(R.string.chip_recorder);
+            recBg = ContextCompat.getColor(this, R.color.surfaceElevated);
+            recFg = ContextCompat.getColor(this, R.color.textPrimary);
+        }
+        MaterialButton recChip = createStripChip(recLabel, recBg, recFg, !isRec && !isPlay);
+        recChip.setOnClickListener(v -> dialogs.showRecorderSheet(this, melodyRecorder, this::rebuildPracticeStrip));
+        practiceStripContainer.addView(recChip);
+
+        // 7. Scale Lock quick cycle pill
+        int lockMode = piano.getScaleLockMode();
+        String lockLabel;
+        if (lockMode == TonalityPianoView.SCALE_LOCK_MUTE) {
+            lockLabel = getString(R.string.chip_scale_lock_mute);
+        } else if (lockMode == TonalityPianoView.SCALE_LOCK_KEYS_ONLY) {
+            lockLabel = getString(R.string.chip_scale_lock_only);
+        } else {
+            lockLabel = getString(R.string.chip_scale_lock_off);
+        }
+        boolean lockActive = (lockMode != TonalityPianoView.SCALE_LOCK_OFF);
+        MaterialButton lockChip = createStripChip(
+                lockLabel,
+                ContextCompat.getColor(this, lockActive ? R.color.hudChordBg : R.color.surfaceElevated),
+                ContextCompat.getColor(this, lockActive ? R.color.hudChordText : R.color.textPrimary),
+                !lockActive
+        );
+        lockChip.setOnClickListener(v -> piano.cycleScaleLockMode());
+        practiceStripContainer.addView(lockChip);
+    }
+
+    private MaterialButton createStripChip(String text, int bgColor, int textColor, boolean outlined) {
+        float density = getResources().getDisplayMetrics().density;
+        MaterialButton btn = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btn.setText(text);
+        btn.setAllCaps(false);
+        btn.setSingleLine(true);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        btn.setTextColor(textColor);
+        btn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(bgColor));
+        btn.setCornerRadius((int) (9 * density));
+        btn.setInsetTop(0);
+        btn.setInsetBottom(0);
+        btn.setMinWidth(0);
+        btn.setMinHeight(0);
+        btn.setPadding((int) (10 * density), 0, (int) (10 * density), 0);
+        if (outlined) {
+            btn.setStrokeColor(ContextCompat.getColorStateList(this, R.color.surfaceStroke));
+            btn.setStrokeWidth(Math.max(1, (int) density));
+        } else {
+            btn.setStrokeWidth(0);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) (30 * density));
+        lp.setMarginEnd((int) (6 * density));
+        btn.setLayoutParams(lp);
+        return btn;
+    }
+
+    // --- Quiz Flow ---
+
+    private void startQuizMode(int mode) {
+        piano.stopScalePreview();
+        piano.clearChordGuide();
+        activeChordGuideTitle = null;
+        selectedDiatonicIndex = -1;
+        if (melodyRecorder != null) {
+            melodyRecorder.stopPlayback();
+        }
+        quizAwaitingNext = false;
+        uiHandler.removeCallbacks(quizNextRunnable);
+        quizManager.start(mode);
+        quizBar.setVisibility(View.VISIBLE);
+        syncPracticeStripVisibility();
+        advanceQuizQuestion();
+    }
+
+    private void stopQuizMode() {
+        uiHandler.removeCallbacks(quizNextRunnable);
+        quizAwaitingNext = false;
+        quizManager.stop();
+        quizBar.setVisibility(View.GONE);
+        syncPracticeStripVisibility();
+        rebuildPracticeStrip();
+        renderIdleHud();
+    }
+
+    private void advanceQuizQuestion() {
+        QuizManager.Question q = quizManager.nextQuestion(
+                this,
+                piano.getScale(),
+                piano.getRootNote(),
+                piano.getLowestVisibleMidi(),
+                piano.getHighestVisibleMidi()
+        );
+        quizPromptText.setTextColor(ContextCompat.getColor(this, R.color.colorOnPrimaryContainer));
+        quizPromptText.setText(q.promptText);
+        quizScoreText.setText(getString(
+                R.string.quiz_score_format,
+                quizManager.getCorrectCount(),
+                quizManager.getTotalCount(),
+                quizManager.getStreak()
+        ));
+
+        if (q.mode == QuizManager.MODE_FIND_KEY) {
+            quizReplayBtn.setVisibility(View.GONE);
+            quizOptionsGrid.setVisibility(View.GONE);
+        } else {
+            quizReplayBtn.setVisibility(View.VISIBLE);
+            quizOptionsGrid.setVisibility(View.VISIBLE);
+            populateQuizOptionButtons(q);
+            replayCurrentQuizQuestion();
+        }
+    }
+
+    private void populateQuizOptionButtons(@NonNull QuizManager.Question q) {
+        quizOptionsGrid.removeAllViews();
+        if (q.optionLabels == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        int m = (int) (3 * density);
+        for (int i = 0; i < q.optionLabels.length; i++) {
+            final int optIdx = i;
+            MaterialButton btn = new MaterialButton(
+                    this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btn.setText(q.optionLabels[i]);
+            btn.setAllCaps(false);
+            btn.setSingleLine(true);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            btn.setTextColor(ContextCompat.getColor(this, R.color.textPrimary));
+            btn.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.surfaceCard));
+            btn.setStrokeColor(ContextCompat.getColorStateList(this, R.color.surfaceStroke));
+            btn.setStrokeWidth(Math.max(1, (int) density));
+            btn.setCornerRadius((int) (8 * density));
+            btn.setInsetTop(0);
+            btn.setInsetBottom(0);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = 0;
+            lp.height = (int) (36 * density);
+            lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            lp.setMargins(m, m, m, m);
+            btn.setLayoutParams(lp);
+            btn.setOnClickListener(v -> handleQuizOptionAnswer(optIdx));
+            quizOptionsGrid.addView(btn);
+        }
+    }
+
+    private void replayCurrentQuizQuestion() {
+        QuizManager.Question q = quizManager.getCurrentQuestion();
+        if (q == null || q.playbackMidis == null || q.playbackMidis.length == 0) return;
+        if (q.mode == QuizManager.MODE_EAR_INTERVAL && q.playbackMidis.length == 2) {
+            PianoEngine.playNote(q.playbackMidis[0], piano.getConcertA(), true, false, piano.getTimbre(), 0.88f);
+            uiHandler.postDelayed(() -> {
+                if (quizManager.isActive()) {
+                    PianoEngine.playNote(q.playbackMidis[1], piano.getConcertA(), true, false, piano.getTimbre(), 0.88f);
+                }
+            }, 420L);
+        } else {
+            for (int i = 0; i < q.playbackMidis.length; i++) {
+                final int midi = q.playbackMidis[i];
+                uiHandler.postDelayed(() -> {
+                    if (quizManager.isActive()) {
+                        PianoEngine.playNote(midi, piano.getConcertA(), true, false, piano.getTimbre(), 0.85f);
+                    }
+                }, i * 35L);
+            }
+        }
+    }
+
+    private void handleQuizKeyAnswer(int midi) {
+        QuizManager.Question q = quizManager.getCurrentQuestion();
+        if (q == null) return;
+        boolean ok = quizManager.submitKeyPress(midi);
+        quizAwaitingNext = true;
+        piano.flashQuizKey(ok ? midi : q.targetMidi, ok);
+        if (ok) {
+            quizPromptText.setTextColor(ContextCompat.getColor(this, R.color.quizCorrect));
+            quizPromptText.setText(getString(R.string.quiz_feedback_correct, q.answerLabel));
+        } else {
+            quizPromptText.setTextColor(ContextCompat.getColor(this, R.color.quizWrong));
+            quizPromptText.setText(getString(R.string.quiz_feedback_wrong, q.answerLabel));
+        }
+        quizScoreText.setText(getString(
+                R.string.quiz_score_format,
+                quizManager.getCorrectCount(),
+                quizManager.getTotalCount(),
+                quizManager.getStreak()
+        ));
+        uiHandler.removeCallbacks(quizNextRunnable);
+        uiHandler.postDelayed(quizNextRunnable, 950L);
+    }
+
+    private void handleQuizOptionAnswer(int optionIndex) {
+        if (quizAwaitingNext) return;
+        QuizManager.Question q = quizManager.getCurrentQuestion();
+        if (q == null) return;
+        boolean ok = quizManager.submitOption(optionIndex);
+        quizAwaitingNext = true;
+
+        // Highlight answered & correct buttons
+        for (int i = 0; i < quizOptionsGrid.getChildCount(); i++) {
+            View child = quizOptionsGrid.getChildAt(i);
+            if (child instanceof MaterialButton) {
+                MaterialButton b = (MaterialButton) child;
+                b.setEnabled(false);
+                if (i == q.correctOptionIndex) {
+                    b.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.quizCorrect));
+                    b.setTextColor(ContextCompat.getColor(this, R.color.white));
+                } else if (i == optionIndex && !ok) {
+                    b.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.quizWrong));
+                    b.setTextColor(ContextCompat.getColor(this, R.color.white));
+                }
+            }
+        }
+
+        if (ok) {
+            quizPromptText.setTextColor(ContextCompat.getColor(this, R.color.quizCorrect));
+            quizPromptText.setText(getString(R.string.quiz_feedback_correct, q.answerLabel));
+        } else {
+            quizPromptText.setTextColor(ContextCompat.getColor(this, R.color.quizWrong));
+            quizPromptText.setText(getString(R.string.quiz_feedback_wrong, q.answerLabel));
+        }
+        quizScoreText.setText(getString(
+                R.string.quiz_score_format,
+                quizManager.getCorrectCount(),
+                quizManager.getTotalCount(),
+                quizManager.getStreak()
+        ));
+        uiHandler.removeCallbacks(quizNextRunnable);
+        uiHandler.postDelayed(quizNextRunnable, 1100L);
     }
 
     private void syncSustainButton() {
@@ -147,6 +688,13 @@ public class TonalityMainActivity extends BaseActivity {
         MusicTheory.ScaleDef scaleDef = MusicTheory.getScale(scaleIdx);
         String rangeText = piano.getVisibleRangeText();
 
+        if (activeChordGuideTitle != null && piano.hasChordGuide()) {
+            hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.chordGuideAccent));
+            hudPrimary.setText(activeChordGuideTitle);
+            hudSecondary.setText(rangeText + " · " + getString(R.string.hud_tap_to_play));
+            return;
+        }
+
         hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.textPrimary));
         if (scaleIdx > 0 && scaleDef.semitones.length > 0) {
             boolean flats = MusicTheory.preferFlatsForRoot(root);
@@ -171,7 +719,7 @@ public class TonalityMainActivity extends BaseActivity {
 
         if (activeMidis.length == 1) {
             int midi = activeMidis[0];
-            if (!PianoEngine.isPlayableSample(midi) && !piano.isContinuousTone()) {
+            if (!PianoEngine.isPlayableMidi(midi, piano.getTimbre(), piano.isContinuousTone())) {
                 hudPrimary.setTextColor(ContextCompat.getColor(this, R.color.colorAccent));
                 hudPrimary.setText(R.string.hud_out_of_range);
                 hudSecondary.setText(piano.getVisibleRangeText());
@@ -210,13 +758,19 @@ public class TonalityMainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         PianoEngine.onActivityResume();
+        rebuildPracticeStrip();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        uiHandler.removeCallbacks(quizNextRunnable);
+        if (melodyRecorder != null) {
+            melodyRecorder.stopPlayback();
+        }
         if (piano != null) {
             piano.stopScalePreview();
+            piano.clearAllPlaybackLights();
             piano.releaseAllKeys();
         }
         PianoEngine.onActivityPause();
@@ -224,9 +778,18 @@ public class TonalityMainActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        uiHandler.removeCallbacksAndMessages(null);
+        PianoEngine.setOnMetronomeBeatListener(null);
+        if (midiInputManager != null) {
+            midiInputManager.stop();
+        }
+        if (melodyRecorder != null) {
+            melodyRecorder.stopPlayback();
+        }
         dialogs.dismissActive();
         if (piano != null) {
             piano.stopScalePreview();
+            piano.clearAllPlaybackLights();
             piano.releaseAllKeys();
         }
         PianoEngine.release();
